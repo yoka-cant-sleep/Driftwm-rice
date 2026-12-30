@@ -33,13 +33,14 @@ install_distro_packages() {
     aur="yay"
   fi
 
-  log "Installing AUR rice packages with $aur (driftwm, quickshell, matugen, awww/swww, swaylock-effects, bibata)..."
+  log "Installing AUR rice packages with $aur (driftwm, quickshell, matugen, awww/swww, swaylock-effects, bibata, spotify, spicetify)..."
   "$aur" -S --needed --noconfirm \
-    driftwm quickshell matugen-bin swww swaylock-effects bibata-cursor-theme || {
+    driftwm quickshell matugen-bin swww swaylock-effects bibata-cursor-theme spotify spicetify-cli || {
       warn "Some AUR packages failed — falling back to source builds where needed..."
       build_driftwm_from_source
       build_matugen_cargo
       build_awww_cargo
+      install_spicetify_cli
     }
 
   if [ "$with_gaming" = "true" ]; then

@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Universal Spicetify setup for DriftWM-rice
+# Works on NixOS (via writable mirror of /nix/store Spotify) and Arch/Void/Gentoo/Fedora/Debian/Flatpak.
+
+SPICETIFY_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify"
+THEME_NAME="DriftWM"
+COLOR_SCHEME="Matugen"
+ADBLOCK_URL="https://raw.githubusercontent.com/rxri/spicetify-extensions/main/adblock/adblock.js"
+ADBLOCK_FILE="$SPICETIFY_DIR/Extensions/adblock.js"
+NIX_MIRROR_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/spicetify-spotify"
+
+if ! command -v spicetify >/dev/null 2>&1; then
+  echo "spicetify not found in PATH — install spicetify-cli first." >&2
+  exit 1
+fi
+
+mkdir -p "$SPICETIFY_DIR/Extensions" "$SPICETIFY_DIR/Themes/$THEME_NAME"
+
+# Ensure Adblockify extension is present
+if [ ! -s "$ADBLOCK_FILE" ]; then
+  echo "==> Downloading Adblockify extension for Spicetify..."
+  curl -fsSL "$ADBLOCK_URL" -o "$ADBLOCK_FILE"
+fi
+
+# Ensure Spotify prefs file exists (Spicetify requires it on first run)
+PREFS_PATH="$HOME/.config/spotify/prefs"
+if [ -f "$HOME/.var/app/com.spotify.Client/config/spotify/prefs" ] && [ ! -f "$PREFS_PATH" ]; then
+  PREFS_PATH="$HOME/.var/app/com.spotify.Client/config/spotify/prefs"
+else
+  mkdir -p "$(dirname "$PREFS_PATH")"
+  [ -f "$PREFS_PATH" ] || touch "$PREFS_PATH"
+fi
+
+# Locate Spotify installation
+SPOTIFY_PATH=""
+IS_NIX_SPOTIFY="false"
+NIX_SRC_DIR=""
+
+if [ -d /run/current-system/sw/share/spotify ]; then
+  NIX_SRC_DIR="$(readlink -f /run/current-system/sw/share/spotify)"
+  IS_NIX_SPOTIFY="true"
+elif [ -d "$HOME/.nix-profile/share/spotify" ]; then
+  NIX_SRC_DIR="$(readlink -f "$HOME/.nix-profile/share/spotify")"
+  IS_NIX_SPOTIFY="true"
+fi
+
+if [ "$IS_NIX_SPOTIFY" = "true" ] && [ -n "$NIX_SRC_DIR" ]; then
+  NEED_RESYNC="false"
+  if [ ! -d "$NIX_MIRROR_DIR/Apps" ] || [ ! -f "$NIX_MIRROR_DIR/.nix-source" ]; then
+    NEED_RESYNC="true"
+  elif [ "$(cat "$NIX_MIRROR_DIR/.nix-source" 2>/dev/null || true)" != "$NIX_SRC_DIR" ]; then
+    NEED_RESYNC="true"
+  fi
+
+  if [ "$NEED_RESYNC" = "true" ]; then
+    echo "==> Creating writable NixOS Spotify mirror at $NIX_MIRROR_DIR..."
+    rm -rf "$NIX_MIRROR_DIR"
+    mkdir -p "$(dirname "$NIX_MIRROR_DIR")"
+    cp -a "$NIX_SRC_DIR" "$NIX_MIRROR_DIR"
+    chmod -R u+w "$NIX_MIRROR_DIR"
+
+    # Point the copied NixOS shell wrapper at the local mirrored binary so it loads patched Apps/
+    if [ -f "$NIX_MIRROR_DIR/spotify" ] && [ -f "$NIX_MIRROR_DIR/.spotify-wrapped" ]; then
+      sed -i "s|$NIX_SRC_DIR/.spotify-wrapped|$NIX_MIRROR_DIR/.spotify-wrapped|g" "$NIX_MIRROR_DIR/spotify"
+    fi
+    printf '%s\n' "$NIX_SRC_DIR" > "$NIX_MIRROR_DIR/.nix-source"
+  fi
+  SPOTIFY_PATH="$NIX_MIRROR_DIR"
+else
+  for candidate in \
+    /opt/spotify \
+    /usr/share/spotify \
+    "$HOME/.local/share/spotify" \
+    "$HOME/.local/share/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify" \
+    /var/lib/flatpak/app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify
+  do
+    if [ -d "$candidate/Apps" ]; then
+      SPOTIFY_PATH="$candidate"
+      break
+    fi
+  done
+fi
+
+if [ -z "$SPOTIFY_PATH" ]; then
+  echo "Could not find a Spotify installation (install Spotify first, then re-run spicetify-setup)." >&2
+  exit 1
+fi
+
+if [ ! -w "$SPOTIFY_PATH" ] || [ ! -w "$SPOTIFY_PATH/Apps" ]; then
+  echo "Spotify directory '$SPOTIFY_PATH' is not writable by $USER." >&2
+  echo "Run: sudo chmod a+wr '$SPOTIFY_PATH' && sudo chmod a+wr -R '$SPOTIFY_PATH/Apps'" >&2
+  exit 1
+fi
+
+# Generate color.ini from current wallpaper if not generated yet
+if [ ! -s "$SPICETIFY_DIR/Themes/$THEME_NAME/color.ini" ] && [ -x "$HOME/.local/bin/set-wallpaper" ]; then
+  "$HOME/.local/bin/set-wallpaper" --init-only || true
+fi
+
+# Initialize config-xpui.ini if missing
+if [ ! -f "$SPICETIFY_DIR/config-xpui.ini" ]; then
+  spicetify config >/dev/null 2>&1 || true
+fi
+
+echo "==> Configuring Spicetify ($THEME_NAME / $COLOR_SCHEME + adblock.js)..."
+spicetify config \
+  spotify_path "$SPOTIFY_PATH" \
+  prefs_path "$PREFS_PATH" \
+  current_theme "$THEME_NAME" \
+  color_scheme "$COLOR_SCHEME" \
+  inject_css 1 \
+  replace_colors 1 \
+  overwrite_assets 1 \
+  inject_theme_js 1 \
+  check_spicetify_update 0
+
+# Enable Adblockify cleanly (avoid duplicate entries)
+CURRENT_EXTS="$(spicetify config extensions 2>/dev/null || true)"
+if ! printf '%s\n' "$CURRENT_EXTS" | grep -qx 'adblock.js'; then
+  spicetify config extensions adblock.js
+fi
+
+echo "==> Backing up and applying Spicetify theme & Adblockify..."
+spicetify backup apply -n
+
+echo "✔ Spotify patched with DriftWM dynamic Material You theme + Adblockify!"

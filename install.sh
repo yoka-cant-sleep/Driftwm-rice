@@ -127,6 +127,12 @@ if [ -x "$HOME/.local/bin/set-wallpaper" ] && [ -d "$HOME/Pictures/Wallpapers" ]
   "$HOME/.local/bin/set-wallpaper" --init-only || true
 fi
 
+# 5b. Patch Spotify with Spicetify (DriftWM dynamic theme + Adblockify) if installed
+if [ -x "$HOME/.local/bin/spicetify-setup" ] && command -v spicetify >/dev/null 2>&1; then
+  log "Patching Spotify with Spicetify (DriftWM theme + Adblockify)..."
+  "$HOME/.local/bin/spicetify-setup" || true
+fi
+
 # 6. Offer Fish as default shell on non-NixOS systems
 if [ "$TARGET_DISTRO" != "nixos" ] && command -v fish >/dev/null 2>&1; then
   FISH_BIN="$(command -v fish)"

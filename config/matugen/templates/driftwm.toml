@@ -190,6 +190,16 @@ opacity = 1.0
 blur = false
 
 [[window_rules]]
+app_id = "spotify"
+opacity = 0.97
+blur = true
+
+[[window_rules]]
+app_id = "Spotify"
+opacity = 0.97
+blur = true
+
+[[window_rules]]
 title = "Picture-in-Picture"
 pinned_to_screen = true
 preserve_aspect_ratio = true

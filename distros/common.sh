@@ -82,6 +82,17 @@ build_quickshell_from_source() {
   rm -rf "$tmp_dir"
 }
 
+install_spicetify_cli() {
+  if command -v spicetify >/dev/null 2>&1; then
+    success "spicetify is already installed"
+    return
+  fi
+  log "Installing Spicetify CLI..."
+  curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh || \
+    warn "Spicetify CLI install failed — you can install it manually from https://spicetify.app"
+  export PATH="$HOME/.spicetify:$PATH"
+}
+
 deploy_dotfiles() {
   local dot_dir="$1"
   local mode="$2"

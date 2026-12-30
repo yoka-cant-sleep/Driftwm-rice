@@ -59,3 +59,8 @@ output_path = "~/.config/kdeglobals"
 [templates.vlc]
 input_path = "~/.config/matugen/templates/vlcrc"
 output_path = "~/.config/vlc/vlcrc"
+
+[templates.spicetify]
+input_path = "~/.config/matugen/templates/spicetify-color.ini"
+output_path = "~/.config/spicetify/Themes/DriftWM/color.ini"
+post_hook = "sh -c 'if [ -x \"$HOME/.local/bin/spicetify-refresh\" ]; then \"$HOME/.local/bin/spicetify-refresh\" >/dev/null 2>&1 || true; fi'"

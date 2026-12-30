@@ -29,12 +29,13 @@ install_distro_packages() {
   build_matugen_cargo
   build_awww_cargo
   build_quickshell_from_source
+  install_spicetify_cli
 
   if [ "$with_gaming" = "true" ]; then
-    log "Installing Flatpak + Steam/Discord/Prism Launcher on Alpine..."
+    log "Installing Flatpak + Steam/Discord/Prism/Spotify on Alpine..."
     sudo apk add flatpak || true
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-    flatpak install -y flathub com.valvesoftware.Steam com.discordapp.Discord org.prismlauncher.PrismLauncher || true
+    flatpak install -y flathub com.valvesoftware.Steam com.discordapp.Discord org.prismlauncher.PrismLauncher com.spotify.Client || true
   fi
 
   # Enable OpenRC services where present

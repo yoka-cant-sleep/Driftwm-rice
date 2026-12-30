@@ -30,11 +30,12 @@ install_distro_packages() {
   build_matugen_cargo
   build_awww_cargo
   build_quickshell_from_source
+  install_spicetify_cli
 
   if [ "$with_gaming" = "true" ]; then
-    log "Installing gaming stack on Fedora (Flatpak + Steam + Discord + Prism + GameMode)..."
+    log "Installing gaming & media stack on Fedora (Flatpak + Steam + Discord + Prism + Spotify + GameMode)..."
     sudo dnf install -y flatpak gamemode mangohud gamescope || true
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-    flatpak install -y flathub com.valvesoftware.Steam com.discordapp.Discord org.prismlauncher.PrismLauncher || true
+    flatpak install -y flathub com.valvesoftware.Steam com.discordapp.Discord org.prismlauncher.PrismLauncher com.spotify.Client || true
   fi
 }

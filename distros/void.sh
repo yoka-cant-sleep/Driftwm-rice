@@ -24,13 +24,14 @@ install_distro_packages() {
   build_matugen_cargo
   build_awww_cargo
   build_quickshell_from_source
+  install_spicetify_cli
 
   if [ "$with_gaming" = "true" ]; then
-    log "Installing gaming stack on Void (Flatpak + Steam + Discord + Prism Launcher)..."
+    log "Installing gaming & media stack on Void (Flatpak + Steam + Discord + Prism + Spotify)..."
     sudo xbps-install -y void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree || true
     sudo xbps-install -Sy flatpak steam gamemode MangoHud gamescope || true
     flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
-    flatpak install -y flathub com.discordapp.Discord org.prismlauncher.PrismLauncher || true
+    flatpak install -y flathub com.discordapp.Discord org.prismlauncher.PrismLauncher com.spotify.Client || true
   fi
 
   warn "Void Linux uses runit — make sure dbus, seatd, NetworkManager, and bluetoothd services are linked in /var/service/."

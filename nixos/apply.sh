@@ -29,5 +29,10 @@ if [ -x "$HOME/.local/bin/set-wallpaper" ]; then
   "$HOME/.local/bin/set-wallpaper" --init-only || true
 fi
 
+echo "==> Configuring Spotify & Spicetify (DriftWM theme + Adblockify)..."
+if [ -x "$HOME/.local/bin/spicetify-setup" ] && command -v spicetify >/dev/null 2>&1; then
+  "$HOME/.local/bin/spicetify-setup" || true
+fi
+
 echo ""
 echo "Done! Reboot (recommended for the NVIDIA RTX 3060 driver) and select 'driftwm' at the SDDM login screen."

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Smart Spotify launcher for DriftWM-rice:
+# - Uses the Spicetify-patched writable mirror on NixOS (auto-syncs after upgrades)
+# - Forces crisp native Wayland rendering
+
+export NIXOS_OZONE_WL=1
+NIX_MIRROR_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/spicetify-spotify"
+
+# On NixOS, ensure the Spicetify-patched mirror exists and matches the current system Spotify
+if [ -d /run/current-system/sw/share/spotify ] || [ -d "$HOME/.nix-profile/share/spotify" ]; then
+  NIX_SRC_DIR="$(readlink -f /run/current-system/sw/share/spotify 2>/dev/null || readlink -f "$HOME/.nix-profile/share/spotify" 2>/dev/null || true)"
+  if [ -n "$NIX_SRC_DIR" ] && command -v spicetify >/dev/null 2>&1; then
+    CUR_SRC="$(cat "$NIX_MIRROR_DIR/.nix-source" 2>/dev/null || true)"
+    if [ ! -x "$NIX_MIRROR_DIR/spotify" ] || [ "$CUR_SRC" != "$NIX_SRC_DIR" ]; then
+      if [ -x "$HOME/.local/bin/spicetify-setup" ]; then
+        "$HOME/.local/bin/spicetify-setup" >&2 || true
+      fi
+    fi
+  fi
+  if [ -x "$NIX_MIRROR_DIR/spotify" ]; then
+    exec "$NIX_MIRROR_DIR/spotify" --enable-features=UseOzonePlatform --ozone-platform=wayland "$@"
+  fi
+fi
+
+# Fallback: find real spotify binary in PATH (skipping this wrapper)
+SELF="$(readlink -f "$0")"
+IFS=':' read -r -a PATH_DIRS <<< "$PATH"
+for dir in "${PATH_DIRS[@]}"; do
+  [ -n "$dir" ] || continue
+  candidate="$dir/spotify"
+  if [ -x "$candidate" ] && [ "$(readlink -f "$candidate")" != "$SELF" ]; then
+    exec "$candidate" --enable-features=UseOzonePlatform --ozone-platform=wayland "$@"
+  fi
+done
+
+# Flatpak fallback
+if command -v flatpak >/dev/null 2>&1 && flatpak info com.spotify.Client >/dev/null 2>&1; then
+  exec flatpak run com.spotify.Client --enable-features=UseOzonePlatform --ozone-platform=wayland "$@"
+fi
+
+echo "Spotify is not installed yet. On NixOS, run 'nrs' to install Spotify + Spicetify." >&2
+exit 127

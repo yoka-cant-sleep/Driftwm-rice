@@ -42,6 +42,8 @@
     hyprlock
     swaylock-effects
     vlc
+    spotify
+    spicetify-cli
     grim
     slurp
     wf-recorder

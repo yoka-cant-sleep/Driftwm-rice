@@ -1,0 +1,331 @@
+/* ============================================================================
+ * DriftWM Dynamic Material You — Custom Spicetify Theme
+ * Crafted specifically for yoka-cant-sleep/Driftwm-rice
+ * Follows the active wallpaper palette via Matugen (color.ini + live theme.js)
+ * ============================================================================ */
+
+:root {
+  --drift-radius: 14px;
+  --drift-radius-sm: 10px;
+  --drift-pill: 9999px;
+  --drift-gap: 8px;
+  --drift-border: 1px solid rgba(var(--spice-rgb-outline-variant), 0.55);
+  --drift-border-accent: 1px solid rgba(var(--spice-rgb-button), 0.55);
+  --drift-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --spice-font-ui: "Noto Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --spice-font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+
+  /* Map Spotify's internal Encore tokens cleanly to our Material You palette */
+  --background-base: var(--spice-main) !important;
+  --background-highlight: var(--spice-highlight) !important;
+  --background-press: var(--spice-surface-highest) !important;
+  --background-elevated-base: var(--spice-main-elevated) !important;
+  --background-elevated-highlight: var(--spice-highlight) !important;
+  --background-elevated-press: var(--spice-surface-highest) !important;
+  --background-tinted-base: rgba(var(--spice-rgb-highlight), 0.45) !important;
+  --background-tinted-highlight: rgba(var(--spice-rgb-highlight-elevated), 0.65) !important;
+  --background-tinted-press: rgba(var(--spice-rgb-primary-container), 0.45) !important;
+  --text-base: var(--spice-text) !important;
+  --text-subdued: var(--spice-subtext) !important;
+  --text-bright-accent: var(--spice-button) !important;
+  --essential-base: var(--spice-text) !important;
+  --essential-subdued: var(--spice-outline) !important;
+  --essential-bright-accent: var(--spice-button) !important;
+  --decorative-subdued: rgba(var(--spice-rgb-outline-variant), 0.55) !important;
+}
+
+/* Smooth live cross-fade when wallpaper changes */
+.Root__top-container,
+.Root__main-view,
+.Root__nav-bar,
+.Root__right-sidebar,
+.Root__now-playing-bar,
+.main-topBar-container,
+.main-playButton-PlayButton {
+  transition:
+    background-color 320ms var(--drift-ease),
+    border-color 320ms var(--drift-ease),
+    color 240ms var(--drift-ease),
+    box-shadow 320ms var(--drift-ease);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--spice-font-ui) !important;
+}
+
+/* Deep obsidian canvas behind floating panels */
+.Root__top-container {
+  background-color: var(--spice-surface-lowest) !important;
+  gap: var(--drift-gap) !important;
+  padding: var(--drift-gap) !important;
+}
+
+/* Floating DriftWM cards (14px corners + subtle Material You border) */
+.Root__main-view,
+.Root__nav-bar,
+#Desktop_LeftSidebar_Id,
+.Root__right-sidebar,
+.main-yourLibraryX-entryPoints,
+.main-yourLibraryX-libraryContainer {
+  border-radius: var(--drift-radius) !important;
+}
+
+.Root__main-view {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--spice-rgb-button), 0.14) 0%,
+    rgba(var(--spice-rgb-main), 0.98) 260px,
+    var(--spice-main) 100%
+  ) !important;
+  border: var(--drift-border) !important;
+  overflow: hidden !important;
+}
+
+.Root__nav-bar,
+#Desktop_LeftSidebar_Id {
+  background-color: var(--spice-sidebar) !important;
+  border: var(--drift-border) !important;
+}
+
+.Root__right-sidebar {
+  background-color: var(--spice-sidebar) !important;
+  border: var(--drift-border) !important;
+  overflow: hidden !important;
+}
+
+/* Ambient wallpaper-tinted header glow inside home / playlists / artists */
+.main-home-homeHeader,
+.main-entityHeader-backgroundColor,
+.main-actionBarBackground-background,
+.under-main-view {
+  background-image: radial-gradient(
+    ellipse 85% 65% at 20% 0%,
+    rgba(var(--spice-rgb-button), 0.24) 0%,
+    rgba(var(--spice-rgb-tertiary), 0.08) 45%,
+    transparent 80%
+  ) !important;
+  background-color: transparent !important;
+}
+
+/* Top navigation bar & pill search input */
+.main-globalNav-historyButtonsContainer button,
+.main-topBar-historyButtons button,
+.main-globalNav-link-icon {
+  border-radius: var(--drift-pill) !important;
+  background-color: rgba(var(--spice-rgb-main-elevated), 0.85) !important;
+  border: 1px solid rgba(var(--spice-rgb-outline-variant), 0.45) !important;
+  color: var(--spice-text) !important;
+}
+
+.main-globalNav-historyButtonsContainer button:hover,
+.main-topBar-historyButtons button:hover,
+.main-globalNav-link-icon:hover {
+  background-color: var(--spice-highlight) !important;
+  border-color: rgba(var(--spice-rgb-button), 0.65) !important;
+}
+
+.main-globalNav-searchInputSection input,
+form[role="search"] input,
+[data-testid="search-input"] {
+  border-radius: var(--drift-pill) !important;
+  background-color: var(--spice-main-elevated) !important;
+  border: var(--drift-border) !important;
+  color: var(--spice-text) !important;
+}
+
+.main-globalNav-searchInputSection input:focus,
+form[role="search"] input:focus,
+[data-testid="search-input"]:focus {
+  border-color: var(--spice-button) !important;
+  box-shadow: 0 0 0 2px rgba(var(--spice-rgb-button), 0.28) !important;
+}
+
+/* Filter chips & pill buttons */
+button[role="checkbox"],
+[data-testid="chip"],
+.LegacyChipInner__ChipInnerComponent-sc-1qguixk-0 {
+  border-radius: var(--drift-pill) !important;
+}
+
+button[role="checkbox"][aria-checked="true"],
+[aria-selected="true"] > .LegacyChipInner__ChipInnerComponent-sc-1qguixk-0 {
+  background-color: var(--spice-button) !important;
+  color: var(--spice-on-primary) !important;
+  font-weight: 600 !important;
+}
+
+/* Sidebar library items & active pill highlight */
+.main-yourLibraryX-listRowEntityContainer {
+  border-radius: var(--drift-radius-sm) !important;
+  transition: background-color 180ms var(--drift-ease) !important;
+}
+
+.main-yourLibraryX-listRowEntityContainer:hover {
+  background-color: rgba(var(--spice-rgb-highlight), 0.72) !important;
+}
+
+.main-yourLibraryX-listRowEntityContainer[aria-current="page"],
+.Box__BoxComponent-sc-y4nds-0.main-yourLibraryX-listRowEntityContainer:has([aria-current="page"]) {
+  background-color: rgba(var(--spice-rgb-primary-container), 0.55) !important;
+  border-left: 3px solid var(--spice-button) !important;
+}
+
+/* Cards & hover elevation */
+.main-card-card,
+.main-card-cardContainer,
+.view-homeShortcutsGrid-shortcut {
+  background-color: rgba(var(--spice-rgb-card), 0.72) !important;
+  border: 1px solid rgba(var(--spice-rgb-outline-variant), 0.35) !important;
+  border-radius: var(--drift-radius) !important;
+  transition:
+    transform 220ms var(--drift-ease),
+    background-color 220ms var(--drift-ease),
+    border-color 220ms var(--drift-ease) !important;
+}
+
+.main-card-card:hover,
+.main-card-cardContainer:hover,
+.view-homeShortcutsGrid-shortcut:hover {
+  background-color: rgba(var(--spice-rgb-highlight), 0.92) !important;
+  border-color: rgba(var(--spice-rgb-button), 0.48) !important;
+  transform: translateY(-2px);
+}
+
+.main-cardImage-imageWrapper,
+.main-cardImage-image,
+.main-entityHeader-image {
+  border-radius: var(--drift-radius-sm) !important;
+}
+
+/* Tracklist rows & active playing song indicator */
+.main-trackList-trackListRow {
+  border-radius: var(--drift-radius-sm) !important;
+  transition: background-color 160ms var(--drift-ease) !important;
+}
+
+.main-trackList-trackListRow:hover {
+  background-color: rgba(var(--spice-rgb-highlight), 0.58) !important;
+}
+
+.main-trackList-trackListRow[aria-selected="true"] {
+  background-color: rgba(var(--spice-rgb-primary-container), 0.42) !important;
+}
+
+.main-trackList-active,
+.main-trackList-playingIcon {
+  color: var(--spice-button) !important;
+}
+
+/* Primary Play button — Material You accent glow */
+.main-playButton-PlayButton button,
+button[data-testid="play-button"] > span,
+.Button-sc-qlcn5g-0[data-testid="play-button"] > span {
+  background-color: var(--spice-button) !important;
+  color: var(--spice-on-primary) !important;
+  box-shadow: 0 4px 18px rgba(var(--spice-rgb-button), 0.36) !important;
+}
+
+.main-playButton-PlayButton button:hover,
+button[data-testid="play-button"]:hover > span {
+  filter: brightness(1.08);
+  transform: scale(1.04);
+  box-shadow: 0 6px 24px rgba(var(--spice-rgb-button), 0.5) !important;
+}
+
+/* Floating Now Playing Bar (bottom pill dock) */
+.Root__now-playing-bar {
+  background-color: var(--spice-player) !important;
+  border: var(--drift-border) !important;
+  border-radius: var(--drift-radius) !important;
+  padding: 4px 12px !important;
+  box-shadow: 0 8px 28px rgba(var(--spice-rgb-shadow), 0.45) !important;
+}
+
+.main-nowPlayingBar-nowPlayingBar {
+  background-color: transparent !important;
+}
+
+/* Rounded album art in Now Playing bar */
+.main-coverSlotCollapsed-container,
+.cover-art,
+.cover-art-image {
+  border-radius: var(--drift-radius-sm) !important;
+  box-shadow: 0 4px 14px rgba(var(--spice-rgb-shadow), 0.45) !important;
+}
+
+/* Center play/pause pill button */
+button[data-testid="control-button-playpause"] {
+  background-color: var(--spice-button) !important;
+  color: var(--spice-on-primary) !important;
+  border-radius: var(--drift-pill) !important;
+  box-shadow: 0 2px 14px rgba(var(--spice-rgb-button), 0.38) !important;
+}
+
+button[data-testid="control-button-playpause"] svg {
+  fill: var(--spice-on-primary) !important;
+}
+
+/* Progress & Volume sliders — crisp Material You accent */
+.progress-bar {
+  --fg-color: var(--spice-button) !important;
+  --bg-color: rgba(var(--spice-rgb-outline-variant), 0.55) !important;
+  --is-active-fg-color: var(--spice-tertiary) !important;
+}
+
+.progress-bar__slider {
+  background-color: var(--spice-text) !important;
+  box-shadow: 0 0 8px rgba(var(--spice-rgb-button), 0.65) !important;
+}
+
+/* Tabular monospace timestamps matching Waybar & Quickshell */
+.playback-bar__progress-time-elapsed,
+.main-playbackBarRemainingTime-container,
+[data-testid="playback-position"],
+[data-testid="playback-duration"],
+.main-trackList-rowDuration {
+  font-family: var(--spice-font-mono) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 0.78rem !important;
+  color: var(--spice-subtext) !important;
+}
+
+/* Context menus & popovers — frosted dark card look */
+.main-contextMenu-menu,
+[data-testid="context-menu"] {
+  background-color: var(--spice-surface-high) !important;
+  border: var(--drift-border) !important;
+  border-radius: var(--drift-radius-sm) !important;
+  box-shadow: 0 12px 32px rgba(var(--spice-rgb-shadow), 0.55) !important;
+}
+
+.main-contextMenu-menuItemButton:hover {
+  background-color: rgba(var(--spice-rgb-primary-container), 0.5) !important;
+  border-radius: 6px !important;
+}
+
+/* Hide Spotify upsell & clutter buttons */
+a[href*="/download"],
+button[title*="Upgrade"],
+button[aria-label*="Upgrade"],
+button[data-testid="upgrade-button"],
+.main-topBar-UpgradeButton,
+.main-globalNav-downloadButton {
+  display: none !important;
+}
+
+/* Sleek DriftWM scrollbars */
+.os-scrollbar-handle,
+::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--spice-rgb-outline-variant), 0.65) !important;
+  border-radius: var(--drift-pill) !important;
+}
+
+.os-scrollbar-handle:hover,
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--spice-rgb-button), 0.85) !important;
+}
