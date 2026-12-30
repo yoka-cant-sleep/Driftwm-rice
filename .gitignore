@@ -1,0 +1,11 @@
+# NixOS local machine outputs
+nixos/hardware-configuration.nix
+nixos/result
+nixos/result-*
+nixos/assets/*.jpg
+nixos/assets/*.png
+
+# OS & editor clutter
+.DS_Store
+*.swp
+*~

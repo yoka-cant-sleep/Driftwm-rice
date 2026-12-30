@@ -1,0 +1,218 @@
+@import "colors.css";
+
+* {
+  font-family: "Inter", "JetBrainsMonoNL Nerd Font Propo", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  text-shadow: none;
+}
+
+window#waybar {
+  background: transparent;
+  color: @on_surface;
+}
+
+tooltip {
+  background: alpha(@surface_container_high, 0.96);
+  border: 1px solid alpha(@primary, 0.45);
+  border-radius: 14px;
+  color: @on_surface;
+}
+
+tooltip label {
+  color: @on_surface;
+  padding: 6px 10px;
+}
+
+/* Shared floating glass pill style */
+#custom-launcher,
+#custom-wallpaper,
+#custom-overview,
+#clock,
+#mpris,
+#tray,
+#pulseaudio,
+#network,
+#custom-notification,
+#custom-power {
+  background: alpha(@surface_container_low, 0.88);
+  color: @on_surface;
+  border: 1px solid alpha(@outline_variant, 0.55);
+  border-radius: 999px;
+  padding: 0 14px;
+  margin: 2px 0;
+  box-shadow: none;
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Centered NixOS Launcher Circle Pill */
+#custom-launcher {
+  font-family: "JetBrainsMonoNL Nerd Font Propo";
+  font-size: 18px;
+  font-weight: 400;
+  background: @primary;
+  color: @on_primary;
+  border: 1px solid alpha(@primary, 0.85);
+  min-width: 36px;
+  padding: 0;
+}
+
+#custom-launcher:hover {
+  background: @primary_container;
+  color: @on_primary_container;
+  border-color: @primary;
+}
+
+/* Tinted Theme Picker Pill */
+#custom-wallpaper {
+  background: alpha(@primary_container, 0.78);
+  color: @on_primary_container;
+  border-color: alpha(@primary, 0.5);
+  padding: 0 15px;
+}
+
+#custom-wallpaper:hover {
+  background: @primary;
+  color: @on_primary;
+  border-color: @primary;
+}
+
+/* Centered Overview Icon Pill */
+#custom-overview {
+  font-family: "JetBrainsMonoNL Nerd Font Propo";
+  font-size: 16px;
+  font-weight: 400;
+  color: @secondary;
+  min-width: 36px;
+  padding: 0;
+}
+
+#custom-overview:hover {
+  background: alpha(@secondary_container, 0.92);
+  color: @on_secondary_container;
+  border-color: alpha(@secondary, 0.7);
+}
+
+/* Center Clock Pill */
+#clock {
+  padding: 0 18px;
+  letter-spacing: 0.2px;
+  color: @primary;
+  border-color: alpha(@primary, 0.35);
+}
+
+#clock:hover {
+  background: alpha(@primary_container, 0.85);
+  color: @on_primary_container;
+  border-color: alpha(@primary, 0.75);
+}
+
+/* Media Now Playing Pill */
+#mpris {
+  background: alpha(@tertiary_container, 0.75);
+  color: @on_tertiary_container;
+  border-color: alpha(@tertiary, 0.45);
+  padding: 0 14px;
+}
+
+#mpris:hover {
+  background: @tertiary;
+  color: @on_tertiary;
+  border-color: @tertiary;
+}
+
+#mpris.paused {
+  background: alpha(@surface_container, 0.85);
+  color: @on_surface_variant;
+  border-color: alpha(@outline_variant, 0.5);
+}
+
+/* Tray */
+#tray {
+  padding: 0 12px;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
+  background-color: @error_container;
+}
+
+/* Sound Pill */
+#pulseaudio {
+  color: @primary;
+  border-color: alpha(@primary, 0.32);
+}
+
+#pulseaudio:hover {
+  background: alpha(@primary_container, 0.88);
+  color: @on_primary_container;
+  border-color: alpha(@primary, 0.75);
+}
+
+#pulseaudio.muted {
+  color: @on_surface_variant;
+  background: alpha(@surface_container, 0.85);
+  border-color: alpha(@outline_variant, 0.45);
+}
+
+/* Network Pill */
+#network {
+  color: @tertiary;
+  border-color: alpha(@tertiary, 0.32);
+}
+
+#network:hover {
+  background: alpha(@tertiary_container, 0.88);
+  color: @on_tertiary_container;
+  border-color: alpha(@tertiary, 0.75);
+}
+
+#network.disconnected {
+  color: @error;
+  border-color: alpha(@error, 0.5);
+}
+
+/* Centered Notification Bell Pill */
+#custom-notification {
+  font-family: "JetBrainsMonoNL Nerd Font Propo";
+  font-size: 15px;
+  font-weight: 400;
+  color: @secondary;
+  min-width: 36px;
+  padding: 0;
+}
+
+#custom-notification:hover {
+  background: alpha(@secondary_container, 0.9);
+  color: @on_secondary_container;
+  border-color: alpha(@secondary, 0.7);
+}
+
+#custom-notification.notification {
+  background: alpha(@primary_container, 0.85);
+  color: @on_primary_container;
+  border-color: alpha(@primary, 0.65);
+}
+
+/* Centered Power Pill */
+#custom-power {
+  font-family: "JetBrainsMonoNL Nerd Font Propo";
+  font-size: 15px;
+  font-weight: 400;
+  color: @error;
+  min-width: 36px;
+  padding: 0;
+}
+
+#custom-power:hover {
+  background: @error;
+  color: @on_error;
+  border-color: @error;
+}

@@ -1,0 +1,105 @@
+@import "colors.css";
+
+* {
+  font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
+  font-size: 13px;
+}
+
+.control-center {
+  background: alpha(@cc-bg, 0.94);
+  border: 1px solid alpha(@noti-border-color, 0.7);
+  border-radius: 22px;
+  padding: 14px;
+  color: @text-color;
+}
+
+.control-center-list {
+  background: transparent;
+}
+
+.widget-title {
+  color: @text-color;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.widget-title > button {
+  background: @accent-container;
+  color: @on-accent-container;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.widget-title > button:hover {
+  background: @accent;
+  color: @on-accent;
+}
+
+.widget-dnd {
+  background: @noti-bg;
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  color: @text-color;
+}
+
+.widget-dnd > switch {
+  border-radius: 999px;
+  background: @noti-close-bg;
+}
+
+.widget-dnd > switch:checked {
+  background: @accent;
+}
+
+.notification-row {
+  outline: none;
+  margin: 6px 0;
+}
+
+.notification {
+  background: alpha(@noti-bg, 0.95);
+  border: 1px solid alpha(@noti-border-color, 0.65);
+  border-radius: 16px;
+  padding: 10px;
+  color: @text-color;
+}
+
+.notification.critical {
+  border-color: @urgent;
+}
+
+.notification-content {
+  padding: 4px;
+}
+
+.summary {
+  font-weight: 700;
+  color: @text-color;
+}
+
+.body {
+  color: @text-color-disabled;
+}
+
+.close-button {
+  background: @noti-close-bg;
+  color: @text-color;
+  border-radius: 999px;
+  margin-top: 4px;
+  margin-right: 4px;
+}
+
+.close-button:hover {
+  background: @noti-close-bg-hover;
+}
+
+.widget-mpris {
+  background: @noti-bg;
+  border-radius: 16px;
+  padding: 10px;
+  margin-bottom: 10px;
+}

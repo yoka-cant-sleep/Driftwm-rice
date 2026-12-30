@@ -1,0 +1,311 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WALL_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+CACHE_FILE="$HOME/.cache/current-wallpaper"
+PER_DISPLAY_DIR="$HOME/.cache/wallpapers"
+THUMB_DIR="$HOME/.cache/wallpaper-thumbs"
+mkdir -p "$HOME/.cache" "$PER_DISPLAY_DIR" "$THUMB_DIR" "$WALL_DIR"
+
+# Auto-detect wallpaper daemons (awww or legacy swww; mpvpaper for live videos)
+WALL_BIN=""
+WALL_DAEMON=""
+if command -v awww >/dev/null 2>&1; then
+  WALL_BIN="awww"
+  WALL_DAEMON="awww-daemon"
+elif command -v swww >/dev/null 2>&1; then
+  WALL_BIN="swww"
+  WALL_DAEMON="swww-daemon"
+fi
+
+MPVPAPER_BIN="$(command -v mpvpaper 2>/dev/null || echo "")"
+if [ -z "$MPVPAPER_BIN" ] && [ -x "$HOME/nixos-config/result/sw/bin/mpvpaper" ]; then
+  MPVPAPER_BIN="$HOME/nixos-config/result/sw/bin/mpvpaper"
+fi
+
+FFMPEG_BIN="$(command -v ffmpeg 2>/dev/null || echo "")"
+if [ -z "$FFMPEG_BIN" ] && [ -x "$HOME/nixos-config/result/sw/bin/ffmpeg" ]; then
+  FFMPEG_BIN="$HOME/nixos-config/result/sw/bin/ffmpeg"
+fi
+
+OUTPUT="ALL"
+SYNC_THEME="true"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--output)
+      OUTPUT="${2:-ALL}"
+      shift 2
+      ;;
+    --no-theme)
+      SYNC_THEME="false"
+      shift
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+is_video() {
+  case "${1,,}" in
+    *.mp4|*.webm|*.mkv|*.mov|*.gif) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+list_wallpapers() {
+  find "$WALL_DIR" -maxdepth 2 -type f \( \
+    -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o \
+    -iname '*.mp4' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.gif' \
+  \) | sort
+}
+
+list_outputs() {
+  if [ -n "$WALL_BIN" ] && "$WALL_BIN" query >/dev/null 2>&1; then
+    "$WALL_BIN" query | sed -n 's/^:* *\([^:]*\):.*/\1/p'
+  fi
+}
+
+ensure_daemon() {
+  if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$WALL_BIN" ]; then
+    if ! "$WALL_BIN" query >/dev/null 2>&1; then
+      "$WALL_DAEMON" >/dev/null 2>&1 &
+      sleep 0.35
+    fi
+  fi
+}
+
+stop_mpvpaper_output() {
+  local target="$1"
+  if [ "$target" = "ALL" ]; then
+    for pf in "$PER_DISPLAY_DIR"/mpvpaper-*.pid; do
+      [ -f "$pf" ] && kill "$(cat "$pf")" 2>/dev/null || true
+      rm -f "$pf"
+    done
+    pkill -x mpvpaper 2>/dev/null || pkill -x .mpvpaper-wrapp 2>/dev/null || true
+  else
+    # If an ALL mpvpaper was running, stop it first
+    if [ -f "$PER_DISPLAY_DIR/mpvpaper-ALL.pid" ]; then
+      kill "$(cat "$PER_DISPLAY_DIR/mpvpaper-ALL.pid")" 2>/dev/null || true
+      rm -f "$PER_DISPLAY_DIR/mpvpaper-ALL.pid"
+    fi
+    if [ -f "$PER_DISPLAY_DIR/mpvpaper-${target}.pid" ]; then
+      kill "$(cat "$PER_DISPLAY_DIR/mpvpaper-${target}.pid")" 2>/dev/null || true
+      rm -f "$PER_DISPLAY_DIR/mpvpaper-${target}.pid"
+    fi
+  fi
+}
+
+ensure_video_thumb() {
+  local vid="$1"
+  local base
+  base="$(basename "$vid")"
+  local thumb="$THUMB_DIR/${base}.jpg"
+  if [ ! -f "$thumb" ] && [ -n "$FFMPEG_BIN" ]; then
+    "$FFMPEG_BIN" -y -ss 00:00:02 -i "$vid" -vframes 1 -vf "scale=1280:-2" -q:v 3 "$thumb" >/dev/null 2>&1 \
+      || "$FFMPEG_BIN" -y -i "$vid" -vframes 1 -vf "scale=1280:-2" -q:v 3 "$thumb" >/dev/null 2>&1 || true
+  fi
+  echo "$thumb"
+}
+
+pick_next() {
+  mapfile -t walls < <(list_wallpapers)
+  if [ "${#walls[@]}" -eq 0 ]; then
+    echo "No wallpapers found in $WALL_DIR" >&2
+    exit 1
+  fi
+  local current=""
+  if [ "$OUTPUT" != "ALL" ] && [ -f "$PER_DISPLAY_DIR/$OUTPUT" ]; then
+    current="$(cat "$PER_DISPLAY_DIR/$OUTPUT")"
+  elif [ -f "$CACHE_FILE" ]; then
+    current="$(cat "$CACHE_FILE")"
+  fi
+  for i in "${!walls[@]}"; do
+    if [ "${walls[$i]}" = "$current" ]; then
+      local next_idx=$(( (i + 1) % ${#walls[@]} ))
+      echo "${walls[$next_idx]}"
+      return
+    fi
+  done
+  echo "${walls[0]}"
+}
+
+pick_random() {
+  list_wallpapers | shuf -n 1
+}
+
+run_matugen() {
+  local img="$1"
+  [ -f "$img" ] || return 0
+  if command -v matugen >/dev/null 2>&1; then
+    matugen image "$img" -m dark -t scheme-fidelity --source-color-index 0 \
+      || matugen image "$img" -m dark
+  fi
+
+  if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Classic' >/dev/null 2>&1 || true
+  fi
+}
+
+apply_wallpaper() {
+  local item="$1"
+  local init_only="${2:-false}"
+
+  if [ ! -f "$item" ]; then
+    echo "Wallpaper not found: $item" >&2
+    exit 1
+  fi
+
+  item="$(realpath "$item")"
+  local theme_source="$item"
+  local icon_source="$item"
+
+  if is_video "$item"; then
+    local thumb
+    thumb="$(ensure_video_thumb "$item")"
+    [ -f "$thumb" ] && theme_source="$thumb" && icon_source="$thumb"
+
+    if [ "$init_only" != "true" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+      if [ -z "$MPVPAPER_BIN" ]; then
+        notify-send -a "Theme" "Live Wallpapers" "Run 'nrs' to activate mpvpaper first!" >/dev/null 2>&1 || true
+        exit 1
+      fi
+      stop_mpvpaper_output "$OUTPUT"
+      local mpv_target
+      mpv_target="$( [ "$OUTPUT" = "ALL" ] && echo "ALL" || echo "$OUTPUT" )"
+      local mpv_opts="no-audio loop hwdec=auto --panscan=1.0 --really-quiet"
+      setsid "$MPVPAPER_BIN" -o "$mpv_opts" "$mpv_target" "$item" >/dev/null 2>&1 < /dev/null &
+      echo "$!" > "$PER_DISPLAY_DIR/mpvpaper-${OUTPUT}.pid"
+
+      if [ "$OUTPUT" = "ALL" ]; then
+        while IFS= read -r out; do
+          [ -n "$out" ] && printf '%s\n' "$item" > "$PER_DISPLAY_DIR/$out"
+        done < <(list_outputs)
+      else
+        printf '%s\n' "$item" > "$PER_DISPLAY_DIR/$OUTPUT"
+      fi
+    fi
+  else
+    if [ "$init_only" != "true" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "$WALL_BIN" ]; then
+      stop_mpvpaper_output "$OUTPUT"
+      ensure_daemon
+      if [ "$OUTPUT" = "ALL" ]; then
+        "$WALL_BIN" img "$item" \
+          --transition-type grow \
+          --transition-pos 0.14,0.96 \
+          --transition-duration 0.95 \
+          --transition-bezier 0.22,1,0.36,1 \
+          --transition-fps 60 \
+          >/dev/null 2>&1 || true
+        while IFS= read -r out; do
+          [ -n "$out" ] && printf '%s\n' "$item" > "$PER_DISPLAY_DIR/$out"
+        done < <(list_outputs)
+      else
+        "$WALL_BIN" img -o "$OUTPUT" "$item" \
+          --transition-type grow \
+          --transition-pos 0.5,0.5 \
+          --transition-duration 0.9 \
+          --transition-bezier 0.22,1,0.36,1 \
+          --transition-fps 60 \
+          >/dev/null 2>&1 || true
+        printf '%s\n' "$item" > "$PER_DISPLAY_DIR/$OUTPUT"
+      fi
+    fi
+  fi
+
+  if [ "$SYNC_THEME" = "true" ]; then
+    printf '%s\n' "$item" > "$CACHE_FILE"
+    run_matugen "$theme_source"
+  fi
+
+  if [ "$init_only" != "true" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && command -v notify-send >/dev/null 2>&1; then
+    local name target_label kind_tag
+    name="$(basename "$item")"
+    target_label="$( [ "$OUTPUT" = "ALL" ] && echo "All Displays" || echo "$OUTPUT" )"
+    kind_tag="$( is_video "$item" && echo "Live Wallpaper" || echo "Wallpaper" )"
+    notify-send -a "Theme" -i "$icon_source" "$kind_tag Updated ($target_label)" "$name" >/dev/null 2>&1 || true
+  fi
+}
+
+generate_all_thumbs() {
+  while IFS= read -r f; do
+    if is_video "$f"; then
+      ensure_video_thumb "$f" >/dev/null
+    fi
+  done < <(list_wallpapers)
+}
+
+restore_all() {
+  ensure_daemon
+  local restored_any="false"
+  while IFS= read -r out; do
+    [ -z "$out" ] && continue
+    if [ -f "$PER_DISPLAY_DIR/$out" ]; then
+      local saved
+      saved="$(cat "$PER_DISPLAY_DIR/$out")"
+      if [ -f "$saved" ]; then
+        OUTPUT="$out" SYNC_THEME="false" apply_wallpaper "$saved"
+        restored_any="true"
+      fi
+    fi
+  done < <(list_outputs)
+
+  local theme_item=""
+  if [ -f "$CACHE_FILE" ] && [ -f "$(cat "$CACHE_FILE")" ]; then
+    theme_item="$(cat "$CACHE_FILE")"
+  else
+    theme_item="$(pick_next)"
+    printf '%s\n' "$theme_item" > "$CACHE_FILE"
+  fi
+
+  if [ "$restored_any" != "true" ]; then
+    OUTPUT="ALL" SYNC_THEME="true" apply_wallpaper "$theme_item"
+  else
+    if is_video "$theme_item"; then
+      run_matugen "$(ensure_video_thumb "$theme_item")"
+    else
+      run_matugen "$theme_item"
+    fi
+  fi
+}
+
+case "${1:-}" in
+  --next)
+    apply_wallpaper "$(pick_next)"
+    ;;
+  --random)
+    apply_wallpaper "$(pick_random)"
+    ;;
+  --restore)
+    restore_all
+    ;;
+  --init-only)
+    if [ -f "$CACHE_FILE" ] && [ -f "$(cat "$CACHE_FILE")" ]; then
+      apply_wallpaper "$(cat "$CACHE_FILE")" true
+    else
+      apply_wallpaper "$(pick_next)" true
+    fi
+    ;;
+  --gen-thumbs)
+    generate_all_thumbs
+    ;;
+  --pick)
+    if command -v qs >/dev/null 2>&1 && (pgrep -x quickshell >/dev/null 2>&1 || pgrep -x .quickshell-wra >/dev/null 2>&1); then
+      qs ipc call shell toggleWallpaper
+    else
+      chosen="$(list_wallpapers | sed "s|$WALL_DIR/||" | rofi -dmenu -p "Wallpaper")"
+      [ -n "$chosen" ] && apply_wallpaper "$WALL_DIR/$chosen"
+    fi
+    ;;
+  "")
+    echo "Usage: set-wallpaper [-o ALL|DP-1|HDMI-A-1] [--no-theme] <image-or-video> | --next | --random | --restore | --pick | --init-only | --gen-thumbs" >&2
+    exit 1
+    ;;
+  *)
+    apply_wallpaper "$1"
+    ;;
+esac

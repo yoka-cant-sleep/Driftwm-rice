@@ -1,0 +1,49 @@
+[config]
+
+[templates.waybar]
+input_path = "~/.config/matugen/templates/waybar-colors.css"
+output_path = "~/.config/waybar/colors.css"
+post_hook = "sh -c 'touch \"$HOME/.config/waybar/style.css\"'"
+
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/quickshell-colors.json"
+output_path = "~/.config/quickshell/colors.json"
+
+[templates.kitty]
+input_path = "~/.config/matugen/templates/kitty-colors.conf"
+output_path = "~/.config/kitty/colors.conf"
+post_hook = "sh -c 'pkill -SIGUSR1 -x kitty >/dev/null 2>&1 || pkill -SIGUSR1 -x .kitty-wrapped >/dev/null 2>&1 || true'"
+
+[templates.driftwm]
+input_path = "~/.config/matugen/templates/driftwm.toml"
+output_path = "~/.config/driftwm/config.toml"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
+output_path = "~/.config/fuzzel/colors.ini"
+
+[templates.rofi]
+input_path = "~/.config/matugen/templates/rofi-colors.rasi"
+output_path = "~/.config/rofi/colors.rasi"
+
+[templates.swaync]
+input_path = "~/.config/matugen/templates/swaync-colors.css"
+output_path = "~/.config/swaync/colors.css"
+post_hook = "sh -c 'if pgrep -x swaync >/dev/null 2>&1 || pgrep -x .swaync-wrapped >/dev/null 2>&1; then swaync-client -rs >/dev/null 2>&1 || true; fi'"
+
+[templates.swaylock]
+input_path = "~/.config/matugen/templates/swaylock-config"
+output_path = "~/.config/swaylock/config"
+
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk-colors.css"
+output_path = "~/.config/gtk-3.0/colors.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk-colors.css"
+output_path = "~/.config/gtk-4.0/colors.css"
+
+[templates.cava]
+input_path = "~/.config/matugen/templates/cava-config"
+output_path = "~/.config/cava/config"
+post_hook = "sh -c 'pkill -SIGUSR1 -x cava >/dev/null 2>&1 || pkill -SIGUSR1 -x .cava-wrapped >/dev/null 2>&1 || true'"

@@ -1,0 +1,136 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 40,
+  "margin-top": 8,
+  "margin-left": 14,
+  "margin-right": 14,
+  "spacing": 8,
+  "reload_style_on_change": true,
+
+  "modules-left": [
+    "custom/launcher",
+    "custom/wallpaper",
+    "custom/overview"
+  ],
+
+  "modules-center": [
+    "clock"
+  ],
+
+  "modules-right": [
+    "mpris",
+    "tray",
+    "pulseaudio",
+    "network",
+    "custom/notification",
+    "custom/power"
+  ],
+
+  "custom/launcher": {
+    "format": "",
+    "tooltip-format": "Applications (Super + D)",
+    "on-click": "rofi -show drun"
+  },
+
+  "custom/wallpaper": {
+    "format": "󰸉  Theme",
+    "tooltip-format": "Left-click: Wallpaper & Theme Picker\nRight-click: Next Wallpaper (Super+Shift+N)",
+    "on-click": "qs ipc call shell toggleWallpaper",
+    "on-click-right": "$HOME/.local/bin/set-wallpaper --next"
+  },
+
+  "custom/overview": {
+    "format": "󰕰",
+    "tooltip-format": "Canvas Overview (Super + W)",
+    "on-click": "driftwm msg action zoom-to-fit"
+  },
+
+  "clock": {
+    "format": "󰥔  {:%H:%M  •  %a, %d %b}",
+    "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+    "on-click": "qs ipc call shell toggleDashboard",
+    "calendar": {
+      "mode": "month",
+      "weeks-pos": "",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span weight='bold'>{}</span>",
+        "weekdays": "<span weight='bold'>{}</span>",
+        "today": "<span weight='bold'><u>{}</u></span>"
+      }
+    }
+  },
+
+  "mpris": {
+    "format": "{player_icon}  {title}",
+    "format-paused": "󰏤  <i>{title}</i>",
+    "max-length": 26,
+    "player-icons": {
+      "default": "󰎈",
+      "spotify": "",
+      "firefox": "󰈹"
+    },
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰝟  Muted",
+    "format-icons": {
+      "headphone": "󰋋",
+      "hands-free": "󰋎",
+      "headset": "󰋎",
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "scroll-step": 5,
+    "max-volume": 150,
+    "tooltip-format": "{desc} ({volume}%)\nLeft-click: Sound Panel\nRight-click: Mute",
+    "on-click": "qs ipc call shell toggleAudio",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  "network": {
+    "format-wifi": "{icon}  Wi-Fi",
+    "format-ethernet": "󰈀  Wired",
+    "format-disconnected": "󰤭  Offline",
+    "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
+    "max-length": 18,
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\nIP: {ipaddr}\nLeft-click: Network Panel",
+    "tooltip-format-ethernet": "{ifname}\nIP: {ipaddr}\nLeft-click: Network Panel",
+    "tooltip-format-disconnected": "Disconnected\nLeft-click: Network Panel",
+    "on-click": "qs ipc call shell toggleNetwork"
+  },
+
+  "custom/notification": {
+    "tooltip-format": "Notifications (Super + N)\nRight-click: Do Not Disturb",
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󱅫",
+      "none": "󰂚",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󱅫",
+      "inhibited-none": "󰂚"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Power & Session Menu",
+    "on-click": "qs ipc call shell togglePower"
+  }
+}

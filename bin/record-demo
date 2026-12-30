@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+OUT_DIR="${DEMO_VIDEO_DIR:-$HOME/Videos/DriftWM-Demos}"
+PID_FILE="$HOME/.cache/record-demo.pid"
+AUD_PID_FILE="$HOME/.cache/record-demo-aud.pid"
+CUR_FILE="$HOME/.cache/record-demo.current"
+CUR_AUD_FILE="$HOME/.cache/record-demo-aud.current"
+MUSIC_VOLUME="${RECORD_VOLUME:-0.32}" # Chill background volume (~32% / -10 dB) so it never blasts viewers
+mkdir -p "$OUT_DIR" "$HOME/.cache"
+
+WF_BIN="$(command -v wf-recorder 2>/dev/null || echo "")"
+if [ -z "$WF_BIN" ] && [ -x "$HOME/nixos-config/result/sw/bin/wf-recorder" ]; then
+  WF_BIN="$HOME/nixos-config/result/sw/bin/wf-recorder"
+fi
+
+FFMPEG_BIN="$(command -v ffmpeg 2>/dev/null || echo "")"
+if [ -z "$FFMPEG_BIN" ] && [ -x "$HOME/nixos-config/result/sw/bin/ffmpeg" ]; then
+  FFMPEG_BIN="$HOME/nixos-config/result/sw/bin/ffmpeg"
+fi
+
+FFPROBE_BIN="$(command -v ffprobe 2>/dev/null || echo "")"
+if [ -z "$FFPROBE_BIN" ] && [ -x "$HOME/nixos-config/result/sw/bin/ffprobe" ]; then
+  FFPROBE_BIN="$HOME/nixos-config/result/sw/bin/ffprobe"
+fi
+
+find_firefox_audio_node() {
+  if command -v pw-dump >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+    pw-dump 2>/dev/null | jq -r '
+      .[] | select(
+        .type == "PipeWire:Interface:Node" and
+        (.info.props["media.class"] // "") == "Stream/Output/Audio" and
+        ((.info.props["application.name"] // "" | ascii_downcase) | contains("firefox"))
+      ) | .id
+    ' | head -n1
+  fi
+}
+
+get_default_monitor() {
+  local sink_name=""
+  if command -v wpctl >/dev/null 2>&1; then
+    sink_name="$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | sed -n 's/.*node\.name = "\([^"]*\)".*/\1/p' | head -n1)"
+  fi
+  [ -n "$sink_name" ] && echo "${sink_name}.monitor"
+}
+
+stop_recording() {
+  local pid aud_pid file aud_file
+  pid="$(cat "$PID_FILE" 2>/dev/null || true)"
+  aud_pid="$(cat "$AUD_PID_FILE" 2>/dev/null || true)"
+  file="$(cat "$CUR_FILE" 2>/dev/null || true)"
+  aud_file="$(cat "$CUR_AUD_FILE" 2>/dev/null || true)"
+  rm -f "$PID_FILE" "$AUD_PID_FILE" "$CUR_FILE" "$CUR_AUD_FILE"
+
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    kill -INT "$pid" 2>/dev/null || true
+    for _ in $(seq 1 35); do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.15
+    done
+  fi
+
+  if [ -n "$aud_pid" ] && kill -0 "$aud_pid" 2>/dev/null; then
+    kill -INT "$aud_pid" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      kill -0 "$aud_pid" 2>/dev/null || break
+      sleep 0.1
+    done
+  fi
+
+  if [ -n "$file" ] && [ -f "$file" ]; then
+    notify-send -a "Recorder" "Processing Demo Video" "Mixing gentle background music (${MUSIC_VOLUME}x) & exporting MP4..." >/dev/null 2>&1 || true
+
+    if [ -n "$FFMPEG_BIN" ]; then
+      local gh_file="${file%.mp4}-github.mp4"
+      local dur="0"
+      if [ -n "$FFPROBE_BIN" ]; then
+        dur="$("$FFPROBE_BIN" -v error -show_entries format=duration -of default=nw=1:nk=1 "$file" 2>/dev/null | awk '{printf "%.2f", ($1 > 1.5 ? $1 - 0.8 : 0)}')"
+      fi
+      local af="volume=${MUSIC_VOLUME},afade=t=in:st=0:d=0.6"
+      if [ "$dur" != "0" ] && [ "$dur" != "0.00" ]; then
+        af="${af},afade=t=out:st=${dur}:d=0.8"
+      fi
+
+      if [ -n "$aud_file" ] && [ -f "$aud_file" ]; then
+        # Mux isolated Firefox audio stream into both the full video and the GitHub-ready MP4
+        local full_muxed="${file%.mp4}-with-music.mp4"
+        "$FFMPEG_BIN" -y -i "$file" -i "$aud_file" \
+          -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -af "$af" -shortest -movflags +faststart "$full_muxed" >/dev/null 2>&1 \
+          && mv -f "$full_muxed" "$file" || true
+        rm -f "$aud_file"
+
+        "$FFMPEG_BIN" -y -i "$file" \
+          -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$gh_file" >/dev/null 2>&1 || true
+      else
+        # Audio was already captured inline via PipeWire monitor — lower volume cleanly on export
+        "$FFMPEG_BIN" -y -i "$file" \
+          -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -c:a aac -b:a 128k -af "$af" -movflags +faststart "$gh_file" >/dev/null 2>&1 || true
+      fi
+
+      notify-send -a "Recorder" "Demo Ready!" "Full: ~/Videos/DriftWM-Demos/$(basename "$file")\nGitHub: $(basename "$gh_file")" >/dev/null 2>&1 || true
+    else
+      notify-send -a "Recorder" "Demo Ready!" "Saved to ~/Videos/DriftWM-Demos/$(basename "$file")" >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
+# Toggle: if already recording, stop cleanly
+if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE" 2>/dev/null || echo 0)" 2>/dev/null; then
+  stop_recording
+  exit 0
+fi
+
+if [ -z "$WF_BIN" ]; then
+  notify-send -a "Recorder" "wf-recorder not found" "Run 'nrs' to install wf-recorder first!" >/dev/null 2>&1 || true
+  exit 1
+fi
+
+# Target monitor (locked to DP-1 by default so your music monitor stays private; override with `-o HDMI-A-1`)
+TARGET_OUT="${RECORD_OUTPUT:-DP-1}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--output)
+      TARGET_OUT="${2:-DP-1}"
+      shift 2
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+STAMP="$(date +'%Y-%m-%d_%H-%M-%S')"
+FILE="$OUT_DIR/driftwm-demo-${STAMP}.mp4"
+printf '%s\n' "$FILE" > "$CUR_FILE"
+
+FF_NODE="$(find_firefox_audio_node || true)"
+
+if [ -n "$FF_NODE" ] && command -v pw-record >/dev/null 2>&1; then
+  # Isolate ONLY Firefox's music stream!
+  AUD_FILE="$OUT_DIR/.tmp-firefox-${STAMP}.wav"
+  printf '%s\n' "$AUD_FILE" > "$CUR_AUD_FILE"
+  notify-send -a "Recorder" "Recording $TARGET_OUT + Firefox Music" "Press Super + Alt + R again to stop (music lowered automatically)" >/dev/null 2>&1 || true
+  sleep 0.35
+  setsid pw-record --target="$FF_NODE" --rate=48000 --channels=2 "$AUD_FILE" >/dev/null 2>&1 < /dev/null &
+  echo "$!" > "$AUD_PID_FILE"
+  setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
+  echo "$!" > "$PID_FILE"
+else
+  # Fallback: capture desktop audio monitor (catches Firefox even if you hit Play right after starting)
+  MON="$(get_default_monitor || true)"
+  notify-send -a "Recorder" "Recording $TARGET_OUT + Desktop Audio" "Press Super + Alt + R again to stop (volume lowered automatically)" >/dev/null 2>&1 || true
+  sleep 0.35
+  if [ -n "$MON" ]; then
+    setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 --audio="$MON" -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
+  else
+    setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
+  fi
+  echo "$!" > "$PID_FILE"
+fi
