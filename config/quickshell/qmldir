@@ -4,4 +4,5 @@ NetworkPopup 1.0 NetworkPopup.qml
 WallpaperPopup 1.0 WallpaperPopup.qml
 DashboardPopup 1.0 DashboardPopup.qml
 PowerPopup 1.0 PowerPopup.qml
+SettingsPopup 1.0 SettingsPopup.qml
 OsdOverlay 1.0 OsdOverlay.qml

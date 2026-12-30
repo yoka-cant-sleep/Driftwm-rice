@@ -6,7 +6,7 @@ import QtQuick
 ShellRoot {
     id: root
 
-    property string activePopup: "" // "", "audio", "network", "wallpaper", "dashboard", "power"
+    property string activePopup: "" // "", "audio", "network", "wallpaper", "dashboard", "power", "settings"
 
     function toggle(name) {
         activePopup = (activePopup === name) ? "" : name;
@@ -24,6 +24,7 @@ ShellRoot {
         function toggleWallpaper(): void { root.toggle("wallpaper"); }
         function toggleDashboard(): void { root.toggle("dashboard"); }
         function togglePower(): void { root.toggle("power"); }
+        function toggleSettings(): void { root.toggle("settings"); }
         function showOsd(): void { osdOverlay.trigger(); }
         function closeAll(): void { root.closeAll(); }
     }
@@ -74,6 +75,12 @@ ShellRoot {
     PowerPopup {
         open: root.activePopup === "power"
         onRequestClose: root.closeAll()
+    }
+
+    SettingsPopup {
+        open: root.activePopup === "settings"
+        onRequestClose: root.closeAll()
+        onOpenSubPopup: (name) => root.activePopup = name
     }
 
     OsdOverlay {

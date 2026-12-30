@@ -108,6 +108,7 @@ type = "none"
 "mod+b" = "exec firefox"
 
 # Dynamic Rice, Quickshell Popups & Utilities
+"mod+comma" = "spawn qs ipc call shell toggleSettings"
 "mod+shift+w" = "spawn qs ipc call shell toggleWallpaper"
 "mod+shift+n" = "spawn sh -c '$HOME/.local/bin/set-wallpaper --next'"
 "mod+n" = "spawn swaync-client -t -sw"

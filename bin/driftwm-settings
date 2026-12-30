@@ -1,0 +1,285 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Live settings backend for Quickshell SettingsPopup (Super + ,)
+# Reads/writes both ~/.config/matugen/templates/driftwm.toml (persists across themes)
+# and ~/.config/driftwm/config.toml (instant live reload via DriftWM inotify).
+
+TPL="$HOME/.config/matugen/templates/driftwm.toml"
+CFG="$HOME/.config/driftwm/config.toml"
+
+get_section_val() {
+  local file="$1" section="$2" key="$3" default="$4"
+  local val=""
+  if [ -z "$section" ]; then
+    val="$(awk -v k="$key" '
+      /^\[/ { exit }
+      $0 ~ "^[[:space:]]*" k "[[:space:]]*=" {
+        sub(/^[^=]*=[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); gsub(/^"|"$/, ""); print; exit
+      }
+    ' "$file" 2>/dev/null || true)"
+  else
+    val="$(awk -v sec="[$section]" -v k="$key" '
+      $0 == sec { in_sec=1; next }
+      /^\[/ && in_sec { exit }
+      in_sec && $0 ~ "^[[:space:]]*" k "[[:space:]]*=" {
+        sub(/^[^=]*=[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); gsub(/^"|"$/, ""); print; exit
+      }
+    ' "$file" 2>/dev/null || true)"
+  fi
+  printf '%s' "${val:-$default}"
+}
+
+set_section_val() {
+  local file="$1" section="$2" key="$3" val="$4"
+  [ -f "$file" ] || return 0
+  local tmp="${file}.tmp.$$"
+  if [ -z "$section" ]; then
+    awk -v k="$key" -v v="$val" '
+      BEGIN { done=0; in_top=1 }
+      /^\[/ { in_top=0 }
+      in_top && !done && $0 ~ "^[[:space:]]*" k "[[:space:]]*=" {
+        print k " = " v
+        done=1
+        next
+      }
+      { print }
+    ' "$file" > "$tmp" && mv "$tmp" "$file"
+  else
+    awk -v sec="[$section]" -v k="$key" -v v="$val" '
+      BEGIN { in_sec=0; done=0 }
+      $0 == sec { in_sec=1; print; next }
+      /^\[/ && in_sec { in_sec=0 }
+      in_sec && !done && $0 ~ "^[[:space:]]*" k "[[:space:]]*=" {
+        print k " = " v
+        done=1
+        next
+      }
+      { print }
+    ' "$file" > "$tmp" && mv "$tmp" "$file"
+  fi
+}
+
+cmd_get() {
+  local src="$TPL"
+  [ -f "$src" ] || src="$CFG"
+
+  local corner_radius border_width opacity blur shadow
+  local blur_radius blur_strength animation_speed gap
+  local repeat_rate repeat_delay num_lock focus_follows_mouse
+  local accel_profile mouse_speed drift camera_speed
+
+  corner_radius="$(get_section_val "$src" "decorations" "corner_radius" "14")"
+  border_width="$(get_section_val "$src" "decorations" "border_width" "2")"
+  opacity="$(get_section_val "$src" "decorations" "opacity" "0.96")"
+  blur="$(get_section_val "$src" "decorations" "blur" "true")"
+  shadow="$(get_section_val "$src" "decorations" "shadow" "true")"
+  blur_radius="$(get_section_val "$src" "effects" "blur_radius" "6")"
+  blur_strength="$(get_section_val "$src" "effects" "blur_strength" "1.8")"
+  animation_speed="$(get_section_val "$src" "effects" "animation_speed" "0.30")"
+  gap="$(get_section_val "$src" "snap" "gap" "12.0")"
+  repeat_rate="$(get_section_val "$src" "input.keyboard" "repeat_rate" "30")"
+  repeat_delay="$(get_section_val "$src" "input.keyboard" "repeat_delay" "220")"
+  num_lock="$(get_section_val "$src" "input.keyboard" "num_lock" "true")"
+  focus_follows_mouse="$(get_section_val "$src" "" "focus_follows_mouse" "false")"
+  accel_profile="$(get_section_val "$src" "input.mouse" "accel_profile" "flat")"
+  mouse_speed="$(get_section_val "$src" "navigation" "mouse_speed" "1.0")"
+  drift="$(get_section_val "$src" "navigation" "drift" "0.62")"
+  camera_speed="$(get_section_val "$src" "navigation" "camera_speed" "0.26")"
+
+  local dnd="false"
+  if command -v swaync-client >/dev/null 2>&1; then
+    [ "$(swaync-client -D 2>/dev/null || echo false)" = "true" ] && dnd="true"
+  fi
+
+  local wifi="false"
+  if command -v nmcli >/dev/null 2>&1; then
+    [ "$(nmcli radio wifi 2>/dev/null || echo disabled)" = "enabled" ] && wifi="true"
+  fi
+
+  local bt="false"
+  if command -v bluetoothctl >/dev/null 2>&1; then
+    bluetoothctl show 2>/dev/null | grep -q "Powered: yes" && bt="true" || true
+  fi
+
+  local spicetify_ready="false"
+  [ -d "$HOME/.config/spicetify/Themes/DriftWM" ] && [ -f "$HOME/.config/spicetify/Extensions/adblock.js" ] && spicetify_ready="true"
+
+  local spotify_installed="false"
+  command -v spotify >/dev/null 2>&1 && [ -e /run/current-system/sw/bin/spotify -o -x /opt/spotify/spotify -o -x /usr/bin/spotify ] && spotify_installed="true"
+
+  local os_name kernel uptime_str cpu_model mem_total disk_free gpu_info
+  os_name="$(. /etc/os-release 2>/dev/null && printf '%s' "${PRETTY_NAME:-Linux}" || echo "Linux")"
+  kernel="$(uname -r)"
+  uptime_str="$(awk '{d=int($1/86400); h=int(($1%86400)/3600); m=int(($1%3600)/60); if(d>0) printf "%dd %dh %dm",d,h,m; else if(h>0) printf "%dh %dm",h,m; else printf "%dm",m}' /proc/uptime 2>/dev/null || echo "--")"
+  cpu_model="$(awk -F: '/model name/{gsub(/^[ \t]+/,"",$2); print $2; exit}' /proc/cpuinfo 2>/dev/null || echo "CPU")"
+  mem_total="$(free -h | awk '/Mem:/{print $3 " / " $2}')"
+  disk_free="$(df -h "$HOME" | awk 'NR==2{print $4 " free (" $5 " used)"}')"
+  gpu_info="$(nvidia-smi --query-gpu=name,temperature.gpu,utilization.gpu,driver_version --format=csv,noheader,nounits 2>/dev/null | head -n1 | awk -F', ' '{printf "%s • %.0f°C • %s%% • Driver %s", $1, $2, $3, $4}' || echo "GPU unavailable")"
+
+  jq -n \
+    --argjson corner_radius "${corner_radius:-14}" \
+    --argjson border_width "${border_width:-2}" \
+    --argjson opacity "${opacity:-0.96}" \
+    --argjson blur "${blur:-true}" \
+    --argjson shadow "${shadow:-true}" \
+    --argjson blur_radius "${blur_radius:-6}" \
+    --argjson blur_strength "${blur_strength:-1.8}" \
+    --argjson animation_speed "${animation_speed:-0.30}" \
+    --argjson gap "${gap:-12.0}" \
+    --argjson repeat_rate "${repeat_rate:-30}" \
+    --argjson repeat_delay "${repeat_delay:-220}" \
+    --argjson num_lock "${num_lock:-true}" \
+    --argjson focus_follows_mouse "${focus_follows_mouse:-false}" \
+    --arg accel_profile "$accel_profile" \
+    --argjson mouse_speed "${mouse_speed:-1.0}" \
+    --argjson drift "${drift:-0.62}" \
+    --argjson camera_speed "${camera_speed:-0.26}" \
+    --argjson dnd "$dnd" \
+    --argjson wifi "$wifi" \
+    --argjson bt "$bt" \
+    --argjson spicetify_ready "$spicetify_ready" \
+    --argjson spotify_installed "$spotify_installed" \
+    --arg os_name "$os_name" \
+    --arg kernel "$kernel" \
+    --arg uptime "$uptime_str" \
+    --arg cpu "$cpu_model" \
+    --arg mem "$mem_total" \
+    --arg disk "$disk_free" \
+    --arg gpu "$gpu_info" \
+    '{
+      corner_radius: $corner_radius,
+      border_width: $border_width,
+      opacity: $opacity,
+      blur: $blur,
+      shadow: $shadow,
+      blur_radius: $blur_radius,
+      blur_strength: $blur_strength,
+      animation_speed: $animation_speed,
+      gap: $gap,
+      repeat_rate: $repeat_rate,
+      repeat_delay: $repeat_delay,
+      num_lock: $num_lock,
+      focus_follows_mouse: $focus_follows_mouse,
+      accel_profile: $accel_profile,
+      mouse_speed: $mouse_speed,
+      drift: $drift,
+      camera_speed: $camera_speed,
+      dnd: $dnd,
+      wifi: $wifi,
+      bt: $bt,
+      spicetify_ready: $spicetify_ready,
+      spotify_installed: $spotify_installed,
+      os_name: $os_name,
+      kernel: $kernel,
+      uptime: $uptime,
+      cpu: $cpu,
+      mem: $mem,
+      disk: $disk,
+      gpu: $gpu
+    }'
+}
+
+cmd_set() {
+  local key="${1:-}" val="${2:-}"
+  local section="" target_key="" formatted="$val"
+  case "$key" in
+    corner_radius)        section="decorations"; target_key="corner_radius" ;;
+    border_width)         section="decorations"; target_key="border_width" ;;
+    opacity)              section="decorations"; target_key="opacity" ;;
+    blur)                 section="decorations"; target_key="blur" ;;
+    shadow)               section="decorations"; target_key="shadow" ;;
+    blur_radius)          section="effects"; target_key="blur_radius" ;;
+    blur_strength)        section="effects"; target_key="blur_strength" ;;
+    animation_speed)      section="effects"; target_key="animation_speed" ;;
+    gap)
+      set_section_val "$TPL" "snap" "gap" "$val"
+      set_section_val "$TPL" "snap" "outer_gap" "$val"
+      set_section_val "$CFG" "snap" "gap" "$val"
+      set_section_val "$CFG" "snap" "outer_gap" "$val"
+      return 0
+      ;;
+    repeat_rate)          section="input.keyboard"; target_key="repeat_rate" ;;
+    repeat_delay)         section="input.keyboard"; target_key="repeat_delay" ;;
+    num_lock)             section="input.keyboard"; target_key="num_lock" ;;
+    focus_follows_mouse)  section=""; target_key="focus_follows_mouse" ;;
+    accel_profile)        section="input.mouse"; target_key="accel_profile"; formatted="\"$val\"" ;;
+    mouse_speed)          section="navigation"; target_key="mouse_speed" ;;
+    drift)                section="navigation"; target_key="drift" ;;
+    camera_speed)         section="navigation"; target_key="camera_speed" ;;
+    *)
+      echo "Unknown setting key: $key" >&2
+      exit 1
+      ;;
+  esac
+
+  set_section_val "$TPL" "$section" "$target_key" "$formatted"
+  set_section_val "$CFG" "$section" "$target_key" "$formatted"
+}
+
+cmd_reset() {
+  cmd_set corner_radius 14
+  cmd_set border_width 2
+  cmd_set opacity 0.96
+  cmd_set blur true
+  cmd_set shadow true
+  cmd_set blur_radius 6
+  cmd_set blur_strength 1.8
+  cmd_set animation_speed 0.30
+  cmd_set gap 12.0
+  cmd_set repeat_rate 30
+  cmd_set repeat_delay 220
+  cmd_set num_lock true
+  cmd_set focus_follows_mouse false
+  cmd_set accel_profile flat
+  cmd_set mouse_speed 1.0
+  cmd_set drift 0.62
+  cmd_set camera_speed 0.26
+}
+
+cmd_bt_list() {
+  command -v bluetoothctl >/dev/null 2>&1 || { echo "[]"; return; }
+  local devices=()
+  while IFS= read -r line; do
+    local mac name connected="false"
+    mac="$(printf '%s' "$line" | awk '{print $2}')"
+    name="$(printf '%s' "$line" | cut -d' ' -f3-)"
+    [ -n "$mac" ] || continue
+    bluetoothctl info "$mac" 2>/dev/null | grep -q "Connected: yes" && connected="true" || true
+    devices+=("$(jq -n --arg mac "$mac" --arg name "$name" --argjson connected "$connected" '{mac:$mac,name:$name,connected:$connected}')")
+  done < <(bluetoothctl devices Paired 2>/dev/null || bluetoothctl paired-devices 2>/dev/null || true)
+  if [ "${#devices[@]}" -eq 0 ]; then
+    echo "[]"
+  else
+    printf '%s\n' "${devices[@]}" | jq -s '.'
+  fi
+}
+
+cmd_displays() {
+  if command -v awww >/dev/null 2>&1 && awww query >/dev/null 2>&1; then
+    while IFS= read -r line; do
+      local out res wall=""
+      out="$(printf '%s\n' "$line" | sed -n 's/^:* *\([^:]*\):.*/\1/p')"
+      [ -n "$out" ] || continue
+      res="$(printf '%s\n' "$line" | grep -oE '[0-9]+x[0-9]+' | head -n1 || echo "Connected")"
+      if [ -f "$HOME/.cache/wallpapers/$out" ]; then
+        wall="$(basename "$(cat "$HOME/.cache/wallpapers/$out")")"
+      fi
+      jq -n --arg name "$out" --arg mode "$res" --arg wall "$wall" '{name:$name, mode:$mode, wall:$wall}'
+    done < <(awww query) | jq -s '.'
+  else
+    echo "[]"
+  fi
+}
+
+case "${1:-}" in
+  get)       cmd_get ;;
+  set)       cmd_set "${2:-}" "${3:-}" ;;
+  reset)     cmd_reset ;;
+  bt-list)   cmd_bt_list ;;
+  displays)  cmd_displays ;;
+  *)
+    echo "Usage: driftwm-settings get | set <key> <value> | reset | bt-list | displays" >&2
+    exit 1
+    ;;
+esac
