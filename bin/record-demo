@@ -136,25 +136,13 @@ printf '%s\n' "$FILE" > "$CUR_FILE"
 
 FF_NODE="$(find_firefox_audio_node || true)"
 
-if [ -n "$FF_NODE" ] && command -v pw-record >/dev/null 2>&1; then
-  # Isolate ONLY Firefox's music stream!
-  AUD_FILE="$OUT_DIR/.tmp-firefox-${STAMP}.wav"
-  printf '%s\n' "$AUD_FILE" > "$CUR_AUD_FILE"
-  notify-send -a "Recorder" "Recording $TARGET_OUT + Firefox Music" "Press Super + Alt + R again to stop (music lowered automatically)" >/dev/null 2>&1 || true
-  sleep 0.35
-  setsid pw-record --target="$FF_NODE" --rate=48000 --channels=2 "$AUD_FILE" >/dev/null 2>&1 < /dev/null &
-  echo "$!" > "$AUD_PID_FILE"
-  setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
-  echo "$!" > "$PID_FILE"
+# Always use the PipeWire desktop output sink monitor (NEVER captures microphone!)
+MON="$(get_default_monitor || true)"
+notify-send -a "Recorder" "Recording $TARGET_OUT (Desktop Audio Only, No Mic)" "Press Super + Alt + R again to stop" >/dev/null 2>&1 || true
+sleep 0.35
+if [ -n "$MON" ]; then
+  setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 --audio="$MON" -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
 else
-  # Fallback: capture desktop audio monitor (catches Firefox even if you hit Play right after starting)
-  MON="$(get_default_monitor || true)"
-  notify-send -a "Recorder" "Recording $TARGET_OUT + Desktop Audio" "Press Super + Alt + R again to stop (volume lowered automatically)" >/dev/null 2>&1 || true
-  sleep 0.35
-  if [ -n "$MON" ]; then
-    setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 --audio="$MON" -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
-  else
-    setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
-  fi
-  echo "$!" > "$PID_FILE"
+  setsid "$WF_BIN" -o "$TARGET_OUT" -r 60 -c libx264 -p preset=veryfast -p crf=20 -f "$FILE" >/dev/null 2>&1 < /dev/null &
 fi
+echo "$!" > "$PID_FILE"
