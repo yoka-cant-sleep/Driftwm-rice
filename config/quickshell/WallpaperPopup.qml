@@ -437,12 +437,12 @@ PanelWindow {
                 }
             }
 
-            // Virtualized Wallpaper Thumbnail Grid (smooth 60fps even with 500+ wallpapers)
+            // Virtualized Wallpaper Thumbnail Grid (smooth 60fps even with 700+ wallpapers)
             GridView {
                 id: grid
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(Math.ceil(popup.filteredWallpapers.length / 2) * 136, 408)
-                cellWidth: Math.floor((width + 12) / 2)
+                cellWidth: Math.max(120, Math.floor(width / 2))
                 cellHeight: 136
                 clip: true
                 cacheBuffer: 420
@@ -450,21 +450,21 @@ PanelWindow {
                 model: popup.filteredWallpapers
 
                 delegate: Item {
+                    id: tile
                     required property string modelData
+                    readonly property bool isCurrent: popup.isWallpaperActive(tile.modelData)
+                    readonly property bool liveItem: popup.isVideo(tile.modelData)
+
                     width: grid.cellWidth
                     height: grid.cellHeight
 
                     Rectangle {
-                        readonly property bool isCurrent: popup.isWallpaperActive(modelData)
-                        readonly property bool liveItem: popup.isVideo(modelData)
-
                         anchors.fill: parent
-                        anchors.rightMargin: 12
-                        anchors.bottomMargin: 12
+                        anchors.margins: 5
                         radius: Theme.radiusMd
                         color: Theme.surfaceContainer
-                        border.width: isCurrent ? 2 : 1
-                        border.color: isCurrent
+                        border.width: tile.isCurrent ? 2 : 1
+                        border.color: tile.isCurrent
                             ? Theme.primary
                             : (tileMouse.containsMouse ? Theme.alpha(Theme.primary, 0.75) : Theme.alpha(Theme.outlineVariant, 0.45))
                         clip: true
@@ -475,8 +475,8 @@ PanelWindow {
 
                         Image {
                             anchors.fill: parent
-                            anchors.margins: isCurrent ? 2 : 1
-                            source: popup.thumbFor(modelData)
+                            anchors.margins: tile.isCurrent ? 2 : 1
+                            source: popup.thumbFor(tile.modelData)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             smooth: true
@@ -487,7 +487,7 @@ PanelWindow {
 
                         // Glowing LIVE badge for video wallpapers
                         Rectangle {
-                            visible: liveItem
+                            visible: tile.liveItem
                             anchors.top: parent.top
                             anchors.right: parent.right
                             anchors.margins: 8
@@ -514,7 +514,7 @@ PanelWindow {
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
                             height: 28
-                            color: Theme.alpha(Theme.surfaceContainerLowest, 0.82)
+                            color: Theme.alpha(Theme.surfaceContainerLowest, 0.84)
 
                             RowLayout {
                                 anchors.fill: parent
@@ -522,8 +522,8 @@ PanelWindow {
                                 anchors.rightMargin: 10
 
                                 Text {
-                                    text: popup.baseName(modelData)
-                                    color: isCurrent ? Theme.primary : Theme.fgSurface
+                                    text: popup.baseName(tile.modelData)
+                                    color: tile.isCurrent ? Theme.primary : Theme.fgSurface
                                     font.family: Theme.fontSans
                                     font.pixelSize: 11
                                     font.weight: Font.DemiBold
@@ -533,7 +533,7 @@ PanelWindow {
                                 }
 
                                 Text {
-                                    visible: isCurrent
+                                    visible: tile.isCurrent
                                     text: popup.selectedOutput === "ALL" ? "Active" : popup.selectedOutput
                                     color: Theme.primary
                                     font.family: Theme.fontSans
@@ -548,7 +548,7 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: popup.applyWallpaper(modelData)
+                            onClicked: popup.applyWallpaper(tile.modelData)
                         }
                     }
                 }
