@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Launch VLC with dynamic Matugen Breeze Dark Qt5 theming on Wayland
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland;xcb}"
+export QT_QPA_PLATFORMTHEME="kde"
+export QT_STYLE_OVERRIDE="breeze"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION="1"
+
+SELF="$(readlink -f "$0")"
+IFS=':' read -r -a PATH_DIRS <<< "$PATH"
+for dir in "${PATH_DIRS[@]}"; do
+  [ -n "$dir" ] || continue
+  candidate="$dir/vlc"
+  if [ -x "$candidate" ] && [ "$(readlink -f "$candidate")" != "$SELF" ]; then
+    exec "$candidate" "$@"
+  fi
+done
+
+echo "vlc binary not found in PATH" >&2
+exit 127

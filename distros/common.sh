@@ -123,6 +123,17 @@ deploy_dotfiles() {
     link_item "$script" "$HOME/.local/bin/$base"
   done
 
+  if [ -d "$dot_dir/applications" ]; then
+    mkdir -p "$HOME/.local/share/applications"
+    log "Deploying ~/.local/share/applications overrides..."
+    for app in "$dot_dir/applications/"*.desktop; do
+      [ -e "$app" ] || continue
+      local base
+      base="$(basename "$app")"
+      link_item "$app" "$HOME/.local/share/applications/$base"
+    done
+  fi
+
   if [ "$backed_up" = "true" ]; then
     warn "Previous configs were safely backed up to: $backup_dir"
   fi

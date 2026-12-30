@@ -51,3 +51,11 @@ output_path = "~/.config/gtk-4.0/colors.css"
 input_path = "~/.config/matugen/templates/cava-config"
 output_path = "~/.config/cava/config"
 post_hook = "sh -c 'pkill -SIGUSR1 -x cava >/dev/null 2>&1 || pkill -SIGUSR1 -x .cava-wrapped >/dev/null 2>&1 || true'"
+
+[templates.kdeglobals]
+input_path = "~/.config/matugen/templates/kdeglobals"
+output_path = "~/.config/kdeglobals"
+
+[templates.vlc]
+input_path = "~/.config/matugen/templates/vlcrc"
+output_path = "~/.config/vlc/vlcrc"

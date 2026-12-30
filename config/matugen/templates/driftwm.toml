@@ -32,6 +32,8 @@ NIXOS_OZONE_WL = "1"
 ELECTRON_OZONE_PLATFORM_HINT = "auto"
 MOZ_ENABLE_WAYLAND = "1"
 QT_QPA_PLATFORM = "wayland;xcb"
+QT_QPA_PLATFORMTHEME = "kde"
+QT_STYLE_OVERRIDE = "breeze"
 QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
 SDL_VIDEODRIVER = "wayland,x11"
 GDK_BACKEND = "wayland,x11,*"
@@ -179,6 +181,11 @@ pass_mouse = true
 
 [[window_rules]]
 app_id = "org.prismlauncher.PrismLauncher"
+opacity = 1.0
+blur = false
+
+[[window_rules]]
+app_id = "vlc"
 opacity = 1.0
 blur = false
 
