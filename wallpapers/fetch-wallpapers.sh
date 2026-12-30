@@ -7,8 +7,10 @@ set -euo pipefail
 #   ./fetch-wallpapers.sh --live      # 6 HD/4K Live looping video wallpapers (Aurora ISS, Atacama 4K Milky Way, Meteors, etc.)
 #   ./fetch-wallpapers.sh --cyber     # 16 Cyberpunk & Rainy Neon Japan wallpapers
 #   ./fetch-wallpapers.sh --space     # 10 4K Space & Nebula wallpapers
-#   ./fetch-wallpapers.sh --anime     # 32 Rem / Ram / Re:Zero & Scenic Anime wallpapers
-#   ./fetch-wallpapers.sh --all       # Download every pack
+#   ./fetch-wallpapers.sh --anime       # 32 curated Rem / Ram / Re:Zero & Scenic Anime wallpapers
+#   ./fetch-wallpapers.sh --anime-mega  # Lifetime 500+ 1080p/4K Anime pack (Wallhaven API)
+#   ./fetch-wallpapers.sh --live-anime  # 44 looping 1080p/4K Live Anime video wallpapers
+#   ./fetch-wallpapers.sh --all         # Download every curated pack (add --anime-mega for 500+ more)
 
 WALL_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
 mkdir -p "$WALL_DIR"
@@ -143,13 +145,90 @@ fetch_anime() {
   dl "anime-43-scenic-gp7mq3.jpg" "https://w.wallhaven.cc/full/gp/wallhaven-gp7mq3.jpg"
 }
 
+fetch_live_anime() {
+  echo "==> Downloading curated 1080p/4K Live Anime Video Wallpapers..."
+  local base_adi="https://raw.githubusercontent.com/adiambassador/wallpapers/main"
+  local base_we="https://raw.githubusercontent.com/JoshuaThadi/Wall-E-Desk/main/Live%20Wallpapers"
+  dl "live-anime-01-frieren-the-slayer.mp4" "$base_adi/not_yet_categorized/frieren-the-slayer.1920x1080.mp4"
+  dl "live-anime-02-suzume-locking-up.mp4" "$base_adi/not_yet_categorized/suzumes-locking-up.1920x1080.mp4"
+  dl "live-anime-03-cherry-blossom-field.mp4" "$base_adi/not_yet_categorized/field-of-cherry-blossom.1920x1080.mp4"
+  dl "live-anime-04-sleep-among-blossoms.mp4" "$base_adi/not_yet_categorized/sleep-among-blossoms.1920x1080.mp4"
+  dl "live-anime-05-garden-of-quiet-days.mp4" "$base_adi/not_yet_categorized/garden-of-quiet-days.1920x1080.mp4"
+  dl "live-anime-06-hatsune-miku-night.mp4" "$base_adi/not_yet_categorized/hatsune-miku-night.1920x1080.mp4"
+  dl "live-anime-07-hatsune-miku-cherry-pop.mp4" "$base_adi/not_yet_categorized/cherry-pop-hatsune-miku.1920x1080.mp4"
+  dl "live-anime-08-pastel-aura-girl.mp4" "$base_adi/not_yet_categorized/pastel-aura-girl.1920x1080.mp4"
+  dl "live-anime-09-celestial-veil.mp4" "$base_adi/not_yet_categorized/celestial-veil.1920x1080.mp4"
+  dl "live-anime-10-starfall-elpis.mp4" "$base_adi/not_yet_categorized/starfall-elpis-of-the-abyss.1920x1080.mp4"
+  dl "live-anime-11-asuna-sword-grace.mp4" "$base_adi/not_yet_categorized/asuna-sword-grace.1920x1080.mp4"
+  dl "live-anime-14-gojo-blue-eyes-jjk.mp4" "$base_adi/jjk/gojo-blue-eyes-jjk.1920x1080.mp4"
+  dl "live-anime-15-gojo-hollow-eyes-jjk.mp4" "$base_adi/jjk/gojo-hollow-eyes.1920x1080.mp4"
+  dl "live-anime-16-gojo-neon-nights-jjk.mp4" "$base_adi/jjk/gojo-neon-nights.1920x1080.mp4"
+  dl "live-anime-17-yae-miko-enchanted.mp4" "$base_adi/genshin/yae-mikos-enchanted-ambiance.1920x1080.mp4"
+  dl "live-anime-18-yae-miko-moonlit.mp4" "$base_adi/genshin/yae-mikos-moonlit.1920x1080.mp4"
+  dl "live-anime-20-firefly-star-rail.mp4" "$base_adi/honkai/firefly-honkai-star-rail.1920x1080.mp4"
+  dl "live-anime-21-elysia-honkai.mp4" "$base_adi/honkai/elysia-honkai-impact.1920x1080.mp4"
+  dl "live-anime-22-evernight-star-rail.mp4" "$base_adi/honkai/evernight-honkai-star-rail.1920x1080.mp4"
+  dl "live-anime-23-march-7th-star-rail.mp4" "$base_adi/honkai/march-7th-honkai-star-rail-adventure.1920x1080.mp4"
+  dl "live-anime-24-cyrene-wings-bloom.mp4" "$base_adi/honkai/cyrene-wings-of-bloom.1920x1080.mp4"
+  dl "live-anime-28-arknights-city-of-tears.mp4" "$base_adi/arknight/arknights-city-of-tears.1920x1080.mp4"
+  dl "live-anime-30-shorekeeper-tides.mp4" "$base_adi/wuthering_waves/shorekeeper-breath-of-the-tides.1920x1080.mp4"
+  dl "live-anime-31-iuno-silver-moon.mp4" "$base_adi/wuthering_waves/iuno-beneath-the-silver-moon.1920x1080.mp4"
+  dl "live-anime-33-wuwa-silent-rain.mp4" "$base_adi/wuthering_waves/wuthering-waves-silent-rain.1920x1080.mp4"
+  dl "live-anime-35-kurumi-silhouette.mp4" "$base_adi/not_yet_categorized/tokisaki-kurumi-silhouette-date-a-live.1920x1080.mp4"
+  dl "live-anime-38-anime-cozy-room.mp4" "$base_we/Anime%20Room.mp4"
+  dl "live-anime-39-house-of-dreams.mp4" "$base_we/house-of-dreams-moewalls-com.mp4"
+  dl "live-anime-40-solo-leveling-jinwoo.mp4" "$base_we/jinwoo.mp4"
+  dl "live-anime-41-luffy-gear-5.mp4" "$base_we/luff%20gear%205.mp4"
+  dl "live-anime-42-makima-chains.mp4" "$base_we/makima%20chains.mp4"
+  dl "live-anime-43-zoro-purple-flame.mp4" "$base_we/zoro%20purple%20flame.mp4"
+  dl "live-anime-44-zenitsu-final-battle.mp4" "$base_we/zenitsu%20final%20battle.mp4"
+
+  if [ -x "$HOME/.local/bin/set-wallpaper" ]; then
+    "$HOME/.local/bin/set-wallpaper" --gen-thumbs || true
+  fi
+}
+
+fetch_anime_mega() {
+  echo "==> Fetching massive lifetime 1080p/4K Anime pack from Wallhaven API..."
+  command -v jq >/dev/null 2>&1 || { echo "jq is required for --anime-mega" >&2; return 1; }
+  local queries=(
+    "top||1" "top||2" "top||3" "top||4" "top||5"
+    "rezero|re+zero|1" "rem-ram|rem+ram|1" "shinkai-sky|anime+sky+clouds|1"
+    "your-name|kimi+no+na+wa|1" "suzume|suzume|1" "sakura|anime+cherry+blossom|1"
+    "cyber-night|anime+cyberpunk+neon|1" "rain-night|anime+rain+night|1"
+    "starry-night|anime+stars+moon|1" "frieren|frieren|1" "violet|violet+evergarden|1"
+    "edgerunners|cyberpunk+edgerunners|1" "bocchi|bocchi+the+rock|1" "miku|hatsune+miku|1"
+    "chainsaw|chainsaw+man|1" "demonslayer|kimetsu+no+yaiba|1" "jjk|jujutsu+kaisen|1"
+    "eva|evangelion|1" "ghibli|studio+ghibli|1" "genshin|genshin+impact|1"
+    "honkai|honkai+star+rail|1" "onepiece|one+piece|1" "sololeveling|solo+leveling|1"
+  )
+  local idx=100
+  for entry in "${queries[@]}"; do
+    IFS='|' read -r tag q page <<< "$entry"
+    local url="https://wallhaven.cc/api/v1/search?categories=010&purity=100&sorting=favorites&atleast=1920x1080&ratios=16x9,16x10&page=${page}"
+    [ -n "$q" ] && url="${url}&q=${q}"
+    while IFS=$'\t' read -r wid path; do
+      [ -n "$wid" ] && [ -n "$path" ] || continue
+      if ls anime-*"-${wid}."* >/dev/null 2>&1; then
+        continue
+      fi
+      local ext="${path##*.}"
+      idx=$((idx + 1))
+      dl "$(printf 'anime-%03d-%s-%s.%s' "$idx" "$tag" "$wid" "$ext")" "$path"
+    done < <(curl -fsSL -A "Mozilla/5.0" "$url" 2>/dev/null | jq -r '.data[]? | "\(.id)\t\(.path)"')
+    sleep 1.4
+  done
+}
+
 case "$MODE" in
-  --live)  fetch_live ;;
-  --cyber) fetch_cyber ;;
-  --space) fetch_space ;;
-  --anime) fetch_anime ;;
-  --all)   fetch_nature; fetch_live; fetch_cyber; fetch_space; fetch_anime ;;
-  *)       fetch_nature; fetch_live ;;
+  --live)       fetch_live ;;
+  --live-anime) fetch_live_anime ;;
+  --cyber)      fetch_cyber ;;
+  --space)      fetch_space ;;
+  --anime)      fetch_anime ;;
+  --anime-mega) fetch_anime; fetch_anime_mega ;;
+  --all)        fetch_nature; fetch_live; fetch_live_anime; fetch_cyber; fetch_space; fetch_anime ;;
+  *)            fetch_nature; fetch_live ;;
 esac
 
 echo "Done! Wallpapers saved to: $WALL_DIR"

@@ -48,7 +48,7 @@ PanelWindow {
                 list.push(p);
             } else if (selectedCategory === "Live" && (isVideo(p) || lower.indexOf("/live-") !== -1)) {
                 list.push(p);
-            } else if (selectedCategory === "Anime" && lower.indexOf("/anime-") !== -1) {
+            } else if (selectedCategory === "Anime" && (lower.indexOf("/anime-") !== -1 || lower.indexOf("anime") !== -1)) {
                 list.push(p);
             } else if (selectedCategory === "Aurora" && (lower.indexOf("/aurora-") !== -1 || lower.indexOf("aurora") !== -1)) {
                 list.push(p);
@@ -178,7 +178,7 @@ PanelWindow {
     function baseName(path) {
         const parts = path.split("/");
         const name = parts[parts.length - 1] || path;
-        return name.replace(/\.[^.]+$/, "").replace(/^(live|anime|aurora|mountain|space|cyber)-\d+-/i, "").replace(/^[-0-9]+/, "").replace(/[-_]+/g, " ").trim();
+        return name.replace(/\.[^.]+$/, "").replace(/^(live-anime|live|anime|aurora|mountain|space|cyber)-\d+-/i, "").replace(/^[-0-9]+/, "").replace(/[-_]+/g, " ").trim();
     }
 
     Shortcut {
@@ -437,120 +437,118 @@ PanelWindow {
                 }
             }
 
-            // Wallpaper Thumbnail Grid
-            Flickable {
+            // Virtualized Wallpaper Thumbnail Grid (smooth 60fps even with 500+ wallpapers)
+            GridView {
+                id: grid
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(grid.implicitHeight, 400)
-                contentHeight: grid.implicitHeight
+                Layout.preferredHeight: Math.min(Math.ceil(popup.filteredWallpapers.length / 2) * 136, 408)
+                cellWidth: Math.floor((width + 12) / 2)
+                cellHeight: 136
                 clip: true
+                cacheBuffer: 420
                 boundsBehavior: Flickable.StopAtBounds
+                model: popup.filteredWallpapers
 
-                GridLayout {
-                    id: grid
-                    width: parent.width
-                    columns: 2
-                    columnSpacing: 12
-                    rowSpacing: 12
+                delegate: Item {
+                    required property string modelData
+                    width: grid.cellWidth
+                    height: grid.cellHeight
 
-                    Repeater {
-                        model: popup.filteredWallpapers
+                    Rectangle {
+                        readonly property bool isCurrent: popup.isWallpaperActive(modelData)
+                        readonly property bool liveItem: popup.isVideo(modelData)
 
-                        delegate: Rectangle {
-                            required property string modelData
-                            readonly property bool isCurrent: popup.isWallpaperActive(modelData)
-                            readonly property bool liveItem: popup.isVideo(modelData)
+                        anchors.fill: parent
+                        anchors.rightMargin: 12
+                        anchors.bottomMargin: 12
+                        radius: Theme.radiusMd
+                        color: Theme.surfaceContainer
+                        border.width: isCurrent ? 2 : 1
+                        border.color: isCurrent
+                            ? Theme.primary
+                            : (tileMouse.containsMouse ? Theme.alpha(Theme.primary, 0.75) : Theme.alpha(Theme.outlineVariant, 0.45))
+                        clip: true
+                        scale: tileMouse.pressed ? 0.97 : 1.0
 
-                            Layout.fillWidth: true
-                            implicitHeight: 124
-                            radius: Theme.radiusMd
-                            color: Theme.surfaceContainer
-                            border.width: isCurrent ? 2 : 1
-                            border.color: isCurrent
-                                ? Theme.primary
-                                : (tileMouse.containsMouse ? Theme.alpha(Theme.primary, 0.75) : Theme.alpha(Theme.outlineVariant, 0.45))
-                            clip: true
-                            scale: tileMouse.pressed ? 0.97 : 1.0
+                        Behavior on border.color { ColorAnimation { duration: 180 } }
+                        Behavior on scale { NumberAnimation { duration: 100 } }
 
-                            Behavior on border.color { ColorAnimation { duration: 180 } }
-                            Behavior on scale { NumberAnimation { duration: 100 } }
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: isCurrent ? 2 : 1
+                            source: popup.thumbFor(modelData)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            smooth: true
+                            sourceSize.width: 440
+                            scale: tileMouse.containsMouse ? 1.06 : 1.0
+                            Behavior on scale { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                        }
 
-                            Image {
-                                anchors.fill: parent
-                                anchors.margins: isCurrent ? 2 : 1
-                                source: popup.thumbFor(modelData)
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                smooth: true
-                                sourceSize.width: 440
-                                scale: tileMouse.containsMouse ? 1.06 : 1.0
-                                Behavior on scale { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                        // Glowing LIVE badge for video wallpapers
+                        Rectangle {
+                            visible: liveItem
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 8
+                            height: 20
+                            width: liveLbl.implicitWidth + 14
+                            radius: 10
+                            color: Theme.alpha(Theme.tertiaryContainer, 0.92)
+                            border.color: Theme.tertiary
+                            border.width: 1
+
+                            Text {
+                                id: liveLbl
+                                anchors.centerIn: parent
+                                text: "󰕧 LIVE"
+                                color: Theme.fgTertiaryContainer
+                                font.family: Theme.fontSans
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
                             }
+                        }
 
-                            // Glowing LIVE badge for video wallpapers
-                            Rectangle {
-                                visible: liveItem
-                                anchors.top: parent.top
-                                anchors.right: parent.right
-                                anchors.margins: 8
-                                height: 20
-                                width: liveLbl.implicitWidth + 14
-                                radius: 10
-                                color: Theme.alpha(Theme.tertiaryContainer, 0.92)
-                                border.color: Theme.tertiary
-                                border.width: 1
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: 28
+                            color: Theme.alpha(Theme.surfaceContainerLowest, 0.82)
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 10
+                                anchors.rightMargin: 10
 
                                 Text {
-                                    id: liveLbl
-                                    anchors.centerIn: parent
-                                    text: "󰕧 LIVE"
-                                    color: Theme.fgTertiaryContainer
+                                    text: popup.baseName(modelData)
+                                    color: isCurrent ? Theme.primary : Theme.fgSurface
                                     font.family: Theme.fontSans
-                                    font.pixelSize: 9
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    font.capitalization: Font.Capitalize
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+
+                                Text {
+                                    visible: isCurrent
+                                    text: popup.selectedOutput === "ALL" ? "Active" : popup.selectedOutput
+                                    color: Theme.primary
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: 10
                                     font.weight: Font.Bold
                                 }
                             }
+                        }
 
-                            Rectangle {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.bottom: parent.bottom
-                                height: 28
-                                color: Theme.alpha(Theme.surfaceContainerLowest, 0.82)
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 10
-
-                                    Text {
-                                        text: popup.baseName(modelData)
-                                        color: isCurrent ? Theme.primary : Theme.fgSurface
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: 11
-                                        font.weight: Font.DemiBold
-                                        font.capitalization: Font.Capitalize
-                                        elide: Text.ElideRight
-                                        Layout.fillWidth: true
-                                    }
-
-                                    Text {
-                                        visible: isCurrent
-                                        text: popup.selectedOutput === "ALL" ? "Active" : popup.selectedOutput
-                                        color: Theme.primary
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: 10
-                                        font.weight: Font.Bold
-                                    }
-                                }
-                            }
-
-                            MouseArea {
-                                id: tileMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: popup.applyWallpaper(modelData)
-                            }
+                        MouseArea {
+                            id: tileMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: popup.applyWallpaper(modelData)
                         }
                     }
                 }
