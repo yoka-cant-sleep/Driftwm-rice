@@ -1,0 +1,24 @@
+[core]
+# Clean playback: no ugly filename overlay on video start, hardware-accelerated decoding
+video-title-show=0
+metadata-network-access=0
+
+[avcodec]
+avcodec-hw=any
+
+[qt]
+# Sleek modern dark VLC UI without first-run popups or traffic-cone clutter
+qt-privacy-ask=0
+qt-updates-notif=0
+qt-recentplay=0
+qt-bgcone=0
+qt-bgcone-expands=0
+qt-fs-controller=1
+qt-fs-opacity=0.85
+qt-auto-raise=0
+qt-name-in-title=1
+qt-notification=0
+qt-system-tray=1
+qt-continue=1
+qt-icon-change=0
+qt-pin-controls=0

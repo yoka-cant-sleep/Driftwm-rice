@@ -8,7 +8,7 @@ install_distro_packages() {
   sudo apt-get update
   sudo apt-get install -y \
     build-essential cmake ninja-build pkg-config git curl wget jq bc imagemagick \
-    kitty fish cava waybar rofi fuzzel sway-notification-center swaylock \
+    kitty fish cava waybar rofi fuzzel sway-notification-center swaylock vlc ffmpeg wf-recorder \
     grim slurp wl-clipboard playerctl brightnessctl \
     pavucontrol pipewire wireplumber network-manager network-manager-gnome \
     blueman bluez policykit-1-gnome thunar libnotify-bin \

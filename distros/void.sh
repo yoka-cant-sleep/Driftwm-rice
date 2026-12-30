@@ -8,7 +8,7 @@ install_distro_packages() {
   sudo xbps-install -Syu
   sudo xbps-install -y \
     base-devel pkg-config git curl wget jq bc ImageMagick cmake ninja \
-    kitty fish-shell cava Waybar rofi fuzzel SwayNotificationCenter swaylock \
+    kitty fish-shell cava Waybar rofi fuzzel SwayNotificationCenter swaylock vlc ffmpeg wf-recorder \
     grim slurp wl-clipboard cliphist playerctl brightnessctl \
     pavucontrol pipewire wireplumber NetworkManager network-manager-applet \
     blueman bluez polkit-gnome Thunar libnotify \

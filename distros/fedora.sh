@@ -7,7 +7,7 @@ install_distro_packages() {
   log "Installing core desktop packages on Fedora via dnf..."
   sudo dnf install -y \
     gcc gcc-c++ make cmake ninja-build pkg-config git curl wget jq bc ImageMagick \
-    kitty fish cava waybar rofi-wayland fuzzel SwayNotificationCenter swaylock-effects \
+    kitty fish cava waybar rofi-wayland fuzzel SwayNotificationCenter hyprlock swaylock-effects vlc ffmpeg wf-recorder \
     grim slurp wl-clipboard cliphist playerctl brightnessctl \
     pavucontrol pipewire wireplumber NetworkManager network-manager-applet \
     blueman bluez polkit-gnome thunar libnotify \

@@ -42,7 +42,7 @@ Every color across Waybar, Quickshell, DriftWM borders, Kitty, Rofi, SwayNC, Cav
 
 ## Highlights
 
-* **Dynamic Material You Theming (`matugen`)**: Picking any static **or live video** wallpaper smoothly updates the backdrop (`awww`/`swww` + `mpvpaper` with `ffmpeg` frame extraction) and live-recolors **Waybar**, **Quickshell**, **DriftWM** borders/titlebars, **Kitty**, **Rofi**, **Fuzzel**, **SwayNC**, **Swaylock**, **Cava**, and **GTK 3/4**.
+* **Dynamic Material You Theming (`matugen`)**: Picking any static **or live video** wallpaper smoothly updates the backdrop (`awww`/`swww` + `mpvpaper` with `ffmpeg` frame extraction) and live-recolors **Waybar**, **Quickshell**, **DriftWM** borders/titlebars, **Kitty**, **Rofi**, **Fuzzel**, **SwayNC**, **Hyprlock**, **Swaylock**, **Cava**, and **GTK 3/4**.
 * **Custom Quickshell Widgets (`~/.config/quickshell`)**:
   * **Sound Dropdown** (PipeWire master & mic sliders, output device switcher, per-app volume streams)
   * **Network Dropdown** (Ethernet status, Wi-Fi toggle/rescan/connect with inline password input, Bluetooth shortcut)
@@ -137,7 +137,8 @@ To keep this repository fast and lightweight, wallpapers are fetched on demand:
 | `Super + Shift + S` / `Shift + Print` | Region screenshot → `~/Pictures/Screenshots/` + clipboard |
 | `Print` / `Ctrl + Print` | Fullscreen / Window screenshot → `~/Pictures/Screenshots/` + clipboard |
 | `Super + E` / `Super + B` | Files (**Thunar**) / Browser (**Firefox**) |
-| `Super + L` | Lock screen (**Swaylock**) |
+| `Super + L` | Lock screen (**Hyprlock** with blurred wallpaper & dynamic Matugen colors) |
+| `Super + Alt + R` | Toggle 1080p 60 FPS desktop-audio screen recording (`wf-recorder` → `~/Videos/DriftWM-Demos/`) |
 
 ---
 

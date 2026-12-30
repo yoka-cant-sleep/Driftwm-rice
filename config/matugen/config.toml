@@ -35,6 +35,10 @@ post_hook = "sh -c 'if pgrep -x swaync >/dev/null 2>&1 || pgrep -x .swaync-wrapp
 input_path = "~/.config/matugen/templates/swaylock-config"
 output_path = "~/.config/swaylock/config"
 
+[templates.hyprlock]
+input_path = "~/.config/matugen/templates/hyprlock.conf"
+output_path = "~/.config/hypr/hyprlock.conf"
+
 [templates.gtk3]
 input_path = "~/.config/matugen/templates/gtk-colors.css"
 output_path = "~/.config/gtk-3.0/colors.css"

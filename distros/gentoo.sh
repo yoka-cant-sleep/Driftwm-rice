@@ -10,7 +10,7 @@ install_distro_packages() {
   sudo emerge --ask=n --noreplace \
     dev-vcs/git net-misc/curl net-misc/wget app-misc/jq sys-devel/bc media-gfx/imagemagick \
     x11-terms/kitty app-shells/fish media-sound/cava gui-apps/waybar gui-apps/rofi-wayland \
-    gui-apps/fuzzel gui-apps/swaylock gui-apps/grim gui-apps/slurp gui-apps/wl-clipboard \
+    gui-apps/fuzzel gui-apps/hyprlock gui-apps/swaylock media-video/vlc media-video/ffmpeg gui-apps/wf-recorder gui-apps/grim gui-apps/slurp gui-apps/wl-clipboard \
     media-sound/playerctl app-misc/brightnessctl media-sound/pavucontrol \
     media-video/pipewire media-video/wireplumber net-misc/networkmanager \
     net-wireless/blueman xfce-base/thunar x11-libs/libnotify gnome-extra/polkit-gnome \

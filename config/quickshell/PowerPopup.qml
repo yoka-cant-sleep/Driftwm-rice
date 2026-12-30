@@ -45,11 +45,11 @@ PanelWindow {
     }
 
     readonly property var actions: [
-        { label: "Lock Screen", icon: "󰌾", cmd: ["swaylock", "-f"], danger: false },
+        { label: "Lock Screen", icon: "󰌾", cmd: ["sh", "-c", "command -v hyprlock >/dev/null 2>&1 && exec hyprlock || exec swaylock -f"], danger: false },
         { label: "Log Out", icon: "󰍃", cmd: ["driftwm", "msg", "action", "quit"], danger: false },
-        { label: "Suspend", icon: "󰤄", cmd: ["sh", "-c", "command -v systemctl >/dev/null 2>&1 && systemctl suspend || (command -v loginctl >/dev/null 2>&1 && loginctl suspend || zzz)"], danger: false },
-        { label: "Reboot", icon: "󰜉", cmd: ["sh", "-c", "command -v systemctl >/dev/null 2>&1 && systemctl reboot || loginctl reboot"], danger: false },
-        { label: "Power Off", icon: "⏻", cmd: ["sh", "-c", "command -v systemctl >/dev/null 2>&1 && systemctl poweroff || loginctl poweroff"], danger: true }
+        { label: "Suspend", icon: "󰤄", cmd: ["systemctl", "suspend"], danger: false },
+        { label: "Reboot", icon: "󰜉", cmd: ["systemctl", "reboot"], danger: false },
+        { label: "Power Off", icon: "⏻", cmd: ["systemctl", "poweroff"], danger: true }
     ]
 
     Rectangle {

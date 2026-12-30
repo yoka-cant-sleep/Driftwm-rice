@@ -39,7 +39,9 @@
     rofi
     fuzzel
     swaynotificationcenter
+    hyprlock
     swaylock-effects
+    vlc
     grim
     slurp
     wf-recorder

@@ -8,7 +8,7 @@ install_distro_packages() {
   sudo zypper --non-interactive refresh
   sudo zypper --non-interactive install --no-recommends \
     gcc gcc-c++ make cmake ninja pkg-config git curl wget jq bc ImageMagick \
-    kitty fish cava waybar rofi-wayland fuzzel SwayNotificationCenter swaylock \
+    kitty fish cava waybar rofi-wayland fuzzel SwayNotificationCenter hyprlock swaylock vlc ffmpeg wf-recorder \
     grim slurp wl-clipboard cliphist playerctl brightnessctl \
     pavucontrol pipewire wireplumber NetworkManager blueman bluez \
     polkit-gnome thunar libnotify-tools \
