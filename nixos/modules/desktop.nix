@@ -4,6 +4,18 @@
   # Needed for GTK theme & dark-mode settings
   programs.dconf.enable = true;
 
+  # OBS Studio with Wayland capture, PipeWire per-app audio, Vulkan game capture & Virtual Camera
+  programs.obs-studio = {
+    enable = true;
+    enableVirtualCamera = true;
+    plugins = with pkgs.obs-studio-plugins; [
+      wlrobs
+      obs-pipewire-audio-capture
+      obs-vkcapture
+      obs-vaapi
+    ];
+  };
+
   # Fonts for a crisp modern desktop & terminal
   fonts = {
     enableDefaultPackages = true;

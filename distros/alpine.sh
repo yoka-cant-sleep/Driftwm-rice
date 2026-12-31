@@ -10,7 +10,7 @@ install_distro_packages() {
   sudo apk update
   sudo apk add \
     build-base clang cmake ninja pkgconf git curl wget jq bc imagemagick bash \
-    kitty fish cava waybar rofi fuzzel hyprlock swaylock vlc ffmpeg wf-recorder grim slurp wl-clipboard \
+    kitty fish cava waybar rofi fuzzel hyprlock swaylock vlc obs-studio ffmpeg wf-recorder grim slurp wl-clipboard \
     playerctl brightnessctl pavucontrol pipewire wireplumber \
     networkmanager networkmanager-cli network-manager-applet blueman bluez \
     polkit-gnome thunar libnotify \

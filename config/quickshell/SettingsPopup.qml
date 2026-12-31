@@ -1668,8 +1668,13 @@ PanelWindow {
                                 spacing: 8
                                 PillButton {
                                     icon: "󰕼"
-                                    label: "VLC Player"
+                                    label: "VLC"
                                     onClicked: { Quickshell.execDetached(["vlc"]); popup.requestClose(); }
+                                }
+                                PillButton {
+                                    icon: "󰑋"
+                                    label: "OBS Studio"
+                                    onClicked: { Quickshell.execDetached(["obs"]); popup.requestClose(); }
                                 }
                                 PillButton {
                                     icon: "󰓓"
@@ -1683,7 +1688,7 @@ PanelWindow {
                                 }
                                 PillButton {
                                     icon: "󰍳"
-                                    label: "Prism Launcher"
+                                    label: "Prism"
                                     onClicked: { Quickshell.execDetached(["prismlauncher"]); popup.requestClose(); }
                                 }
                             }

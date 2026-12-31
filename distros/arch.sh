@@ -7,7 +7,7 @@ install_distro_packages() {
   log "Updating pacman database and installing core desktop packages..."
   sudo pacman -Syu --needed --noconfirm \
     base-devel git curl wget jq bc imagemagick \
-    kitty fish cava waybar rofi fuzzel swaync hyprlock vlc mpvpaper ffmpeg wf-recorder \
+    kitty fish cava waybar rofi fuzzel swaync hyprlock vlc obs-studio mpvpaper ffmpeg wf-recorder \
     grim slurp wl-clipboard cliphist playerctl brightnessctl \
     pavucontrol pipewire pipewire-pulse wireplumber \
     networkmanager network-manager-applet blueman bluez bluez-utils \
